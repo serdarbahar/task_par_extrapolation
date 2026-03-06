@@ -1,0 +1,25 @@
+# Model saves and experiment tracking
+**/save/
+**/wandb/
+
+# Large output directories
+**/results/
+**/videos/
+**/data/
+**/real_robot_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+.vscode/
+lerobot_updated/

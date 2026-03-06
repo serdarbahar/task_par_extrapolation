@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "2026_RAL"
+version = "0.1.0"
+description = "RAL 2026 codebase with real, sim, and synthetic packages"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "torch",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "tqdm",
+    "torchvision",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipython",
+    "jupyter",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["real*", "sim*", "synthetic*"]
+exclude = ["*.data", "*.save", "*.wandb", "*.results", "*.__pycache__"]
+
+[tool.setuptools.package-data]
+"*" = ["*.xml", "*.yaml", "*.json"]

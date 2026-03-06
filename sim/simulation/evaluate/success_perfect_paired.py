@@ -1,0 +1,171 @@
+import os
+from pathlib import Path
+
+import torch
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+import matplotlib.pyplot as plt
+
+from sim.simulation import environment
+from sim.simulation.utils import *
+from sim.model import model_perfect_paired as dual_enc_dec_cnmp
+from sim.model import model_predict
+
+# Data directory relative to this file
+DATA_DIR = Path(__file__).parent.parent / "data"
+MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "save"
+RESULTS_DIR = Path(__file__).parent.parent / "results"
+
+XFORW, XINV = 0.50, 0.60
+object_type = 'cylinder'
+
+folders = ["1/"]
+subfolders = ["run1/"]
+
+for j in range(len(folders)):
+
+    folder = folders[j]
+    subfolder = subfolders[j]
+    Y1_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired" / "forward_perfect_paired_data.npy"), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired" / "inverse_perfect_paired_data.npy"), dtype=torch.float32)
+
+    Y1_Extra = torch.tensor(np.load(DATA_DIR / folder / "forward_extra_data.npy"), dtype=torch.float32)
+    Y2_Extra = torch.tensor(np.load(DATA_DIR / folder / "inverse_extra_data.npy"), dtype=torch.float32)
+
+    Y1 = torch.cat((Y1_Paired, Y1_Extra), dim=0)
+    Y2 = torch.cat((Y2_Paired, Y2_Extra), dim=0)
+
+    C1_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired" / "context_perfect_paired_data.npy"), dtype=torch.float32)[:80, [0]]
+    C1_Extra = torch.tensor(np.load(DATA_DIR / folder / "context_extra_data.npy"), dtype=torch.float32)[:, [0]]
+    C1 = torch.cat((C1_Paired, C1_Extra), dim=0)
+
+    context_test_data = np.load(DATA_DIR / folder / "context_pretrained_features_lower_test_dim75.npy")
+    high_level_test_context_data = np.load(DATA_DIR / folder / "high_level_test_context_data.npy")
+
+    normalization_values = {"traj": {}, "context": {}}
+    for i in range(Y1.shape[2]):
+        normalization_values["traj"][i] = {
+            "min": min(Y1[:, :, i].min(), Y2[:, :, i].min()),
+            "max": max(Y1[:, :, i].max(), Y2[:, :, i].max())
+        }
+        normalization_values["context"][0] = {
+            "min": -0.15,
+            "max": 0.15
+        }
+
+    forward = False
+    modalities = [2]  # sphere, box, cylinder
+    for modality in modalities:
+        indices = [i for i in range(0, 10)] if modality == 0 else ([i for i in range(10, 20)] if modality == 1 else [i for i in range(20, 30)])
+        object_type = 'sphere' if modality == 0 else 'box'
+
+        for i in indices:
+
+            if i != 21:
+                continue
+
+            #if i not in [indices[0], indices[-1]]:
+            #    continue
+
+            x_position = XFORW if forward else XINV
+            y_position = high_level_test_context_data[i, 6]
+            orientation = high_level_test_context_data[i, 3:6]
+            size = high_level_test_context_data[i, :3]
+
+            #if abs(y_position) < 0.05:
+            #    y_position = 0.07 if y_position >= 0 else -0.07
+            
+            #print(f"Object {i+1}: unnormalized y={y_position}")
+
+            y_position = -0.12
+            objects = [
+                {'name': 'obj',
+                'type': object_type,
+                'pos': [x_position, y_position, 1.0],
+                'quat': R.from_euler('xyz', orientation, degrees=False).as_quat().tolist(),
+                'size': size,
+                'rgba': [0, 0, 1, 1],  # Blue color
+                'friction': [1.2, 0.5, 0.5],  # High friction for stability
+                'density': 1000}
+            ]
+
+            time_len=200
+            model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
+            model.load_state_dict(torch.load(MODEL_DIR / folder / subfolder / 'perfect_paired.pth', weights_only=True))
+            model.eval()
+
+            context_data = torch.zeros((1, 75 + 1), dtype=torch.float32)
+            context_data[0, 0] = (y_position - normalization_values['context'][0]['min']) / \
+                                    (normalization_values['context'][0]['max'] - normalization_values['context'][0]['min'])
+            context_data[0, 1:] = torch.tensor(context_test_data[i, :], dtype=torch.float32)
+
+            #print(f"Object {i+1}: normalized y={context_data[0, 0].item()}")
+            #print("--------------------------")
+
+            condition_points = []
+            condition_points.append([0.0, Y1[0, 0, :]]) 
+
+            env = environment.BaseXArm7Env('gui')
+            x_position = XFORW if forward else XINV
+            objects[0]['pos'] = [x_position, y_position, 1.0]
+
+            env.reset(objects=objects)
+
+            traj = model_predict.predict_forward(
+                model=model,
+                time_len = time_len,
+                context = context_data,
+                condition_points = condition_points,
+                d_x = 1,
+                d_y1 = 8,
+                d_y2 = 8) if forward else \
+                model_predict.predict_inverse(
+                model=model,
+                time_len = time_len,
+                context = context_data,
+                condition_points = condition_points,
+                d_x = 1,
+                d_y1 = 8,
+                d_y2 = 8)
+
+            traj_mean, _ = traj
+
+            unnormalized_traj = np.zeros_like(traj_mean)
+            for j in range(traj_mean.shape[0]):
+                for k in range(traj_mean.shape[1]):
+                    unnormalized_traj[j, k] = traj_mean[j, k] *  (normalization_values['traj'][k]['max'] - 
+                                                        normalization_values['traj'][k]['min']) + (
+                                                        normalization_values['traj'][k]['min'])
+
+            for i in range(traj_mean.shape[0]):
+                target = {
+                    0: unnormalized_traj[i][0],
+                    1: unnormalized_traj[i][1],
+                    2: unnormalized_traj[i][2],
+                    3: unnormalized_traj[i][3],
+                    4: unnormalized_traj[i][4],
+                    5: unnormalized_traj[i][5],
+                    6: unnormalized_traj[i][6],
+                    7: 0.8 if unnormalized_traj[i][7] > 0.4 else unnormalized_traj[i][7]
+                }
+                env._set_joint_position(target, max_iters=200)
+                #print(unnormalized_traj[i][7])
+            
+            for i in range(50):
+                target = {
+                    0: unnormalized_traj[-1][0],
+                    1: unnormalized_traj[-1][1],
+                    2: unnormalized_traj[-1][2],
+                    3: unnormalized_traj[-1][3],
+                    4: unnormalized_traj[-1][4],
+                    5: unnormalized_traj[-1][5],
+                    6: unnormalized_traj[-1][6],
+                    7: 0.0
+                }
+                env._set_joint_position(target, max_iters=200)
+
+            env._wait_for_stable_state()
+            env._wait_for_stable_state()
+            env.reset()
+
+
