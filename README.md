@@ -24,8 +24,8 @@ git submodule update --init --recursive
 ### 2. Create conda environment
 
 ```bash
-conda create -n lerobot_env python=3.12 -y
-conda activate lerobot_env
+conda create -n <env_name> python=3.12 -y
+conda activate <env_name>
 ```
 
 ### 3. Install packages
