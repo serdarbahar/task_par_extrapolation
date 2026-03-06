@@ -1,0 +1,21 @@
+# Filename, X_Coordinate, Y_Coordinate
+stick_inverse_0_before.png,885,342
+stick_inverse_1_before.png,905,345
+stick_inverse_2_before.png,923,348
+stick_inverse_3_before.png,942,357
+stick_inverse_4_before.png,953,364
+stick_inverse_5_before.png,965,373
+stick_inverse_6_before.png,985,390
+stick_inverse_7_before.png,992,399
+stick_inverse_8_before.png,1005,422
+stick_inverse_9_before.png,1012,437
+stick_inverse_10_before.png,1018,460
+stick_inverse_11_before.png,1019,482
+stick_inverse_12_before.png,1019,485
+stick_inverse_13_before.png,1014,500
+stick_inverse_14_before.png,1002,522
+stick_inverse_15_before.png,987,540
+stick_inverse_16_before.png,970,552
+stick_inverse_17_before.png,954,559
+stick_inverse_18_before.png,936,566
+stick_inverse_19_before.png,924,563

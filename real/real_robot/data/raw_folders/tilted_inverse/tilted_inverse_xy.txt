@@ -1,0 +1,11 @@
+# Filename, X_Coordinate, Y_Coordinate
+tilted_inverse_0_before.png,954,363
+tilted_inverse_1_before.png,992,394
+tilted_inverse_2_before.png,954,365
+tilted_inverse_3_before.png,1000,406
+tilted_inverse_4_before.png,1009,419
+tilted_inverse_5_before.png,1019,484
+tilted_inverse_6_before.png,985,537
+tilted_inverse_7_before.png,1013,502
+tilted_inverse_8_before.png,994,541
+tilted_inverse_9_before.png,935,564

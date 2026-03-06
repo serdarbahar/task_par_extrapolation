@@ -1,0 +1,11 @@
+# Filename, X_Coordinate, Y_Coordinate
+tilted_forward_0_after.png,954,363
+tilted_forward_1_after.png,993,393
+tilted_forward_2_after.png,954,365
+tilted_forward_3_after.png,1000,406
+tilted_forward_4_after.png,1009,419
+tilted_forward_5_after.png,1019,485
+tilted_forward_6_after.png,985,537
+tilted_forward_7_after.png,1012,502
+tilted_forward_8_after.png,994,541
+tilted_forward_9_after.png,935,564

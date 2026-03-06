@@ -1,0 +1,11 @@
+# Filename, X_Coordinate, Y_Coordinate
+hook_forward_0_after.png,936,353
+hook_forward_1_after.png,976,382
+hook_forward_2_after.png,953,363
+hook_forward_3_after.png,992,397
+hook_forward_4_after.png,1010,426
+hook_forward_5_after.png,1018,481
+hook_forward_6_after.png,1011,526
+hook_forward_7_after.png,1021,492
+hook_forward_8_after.png,987,549
+hook_forward_9_after.png,961,558

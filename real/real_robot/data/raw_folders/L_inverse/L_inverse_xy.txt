@@ -1,0 +1,21 @@
+# Filename, X_Coordinate, Y_Coordinate
+L_inverse_0_before.png,888,342
+L_inverse_1_before.png,908,345
+L_inverse_2_before.png,920,347
+L_inverse_3_before.png,937,355
+L_inverse_4_before.png,948,359
+L_inverse_5_before.png,966,373
+L_inverse_6_before.png,979,382
+L_inverse_7_before.png,991,396
+L_inverse_8_before.png,1006,417
+L_inverse_9_before.png,1013,436
+L_inverse_10_before.png,1020,452
+L_inverse_11_before.png,1021,467
+L_inverse_12_before.png,1020,482
+L_inverse_13_before.png,1013,505
+L_inverse_14_before.png,1003,526
+L_inverse_15_before.png,986,543
+L_inverse_16_before.png,970,555
+L_inverse_17_before.png,957,562
+L_inverse_18_before.png,941,566
+L_inverse_19_before.png,922,566

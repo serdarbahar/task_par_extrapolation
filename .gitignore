@@ -5,8 +5,6 @@
 # Large output directories
 **/results/
 **/videos/
-**/data/
-**/real_robot_data/
 
 # Python
 __pycache__/
