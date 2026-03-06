@@ -14,7 +14,7 @@ This repository contains the code for the proposed model and conducted experimen
 
 ### 1. Clone with submodules
 
-Clone the repo with "--recurse-submodules flag".
+Clone the repo with "--recurse-submodules" flag.
 
 If you already cloned without submodules:
 ```bash
