@@ -1,6 +1,6 @@
-# RAL 2026 Codebase
+# Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations
 
-This repository contains the code for the proposed model and conducted experiments for our submission to RAL 2026. The code base is organized into three Python packages:
+This repository contains the code for the proposed model and conducted experiments for our submitted manuscript to RAL 2026 titled 'Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations'. The code base is organized into three Python packages:
 - `real` - Real robot experiments
 - `sim` - Simulation experiments  
 - `synthetic` - Synthetic data experiments
@@ -14,7 +14,7 @@ This repository contains the code for the proposed model and conducted experimen
 
 ### 1. Clone with submodules
 
-Clone repo with recurse submodules.
+Clone the repo with "--recurse-submodules flag".
 
 If you already cloned without submodules:
 ```bash
