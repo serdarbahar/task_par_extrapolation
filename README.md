@@ -1,20 +1,42 @@
 # RAL 2026 Codebase
 
-This repository contains the code for the RAL 2026 paper, organized into three Python packages:
+This repository contains the code for the proposed model and conducted experiments for our submission to RAL 2026. The code base is organized into three Python packages:
 - `real` - Real robot experiments
 - `sim` - Simulation experiments  
 - `synthetic` - Synthetic data experiments
 
+## Requirements
+
+- Python >= 3.12
+- Conda
+
 ## Installation
 
-Install the packages in development mode from the `code` directory:
+### 1. Clone with submodules
 
+Clone repo with recurse submodules.
+
+If you already cloned without submodules:
 ```bash
-cd code
-pip install -e .
+git submodule update --init --recursive
 ```
 
-This will install all three packages (`real`, `sim`, `synthetic`) and their dependencies.
+### 2. Create conda environment
+
+```bash
+conda create -n lerobot_env python=3.12 -y
+conda activate lerobot_env
+```
+
+### 3. Install packages
+
+```bash
+# Install lerobot (custom fork with modifications)
+pip install -e ./lerobot
+
+# Install main packages (real, sim, synthetic)
+pip install -e .
+```
 
 ## Usage
 
@@ -34,25 +56,24 @@ from real.model import model_predict
 # Import from synthetic package
 from synthetic import dual_enc_dec_cnmp
 from synthetic import utils
+
+# Import from lerobot (diffusion policies)
+from lerobot.policies.dual_diffusion.modeling_dual_diffusion import DualDiffusionPolicy
 ```
 
 ## Running Scripts
 
-Scripts can be run from anywhere once installed. For example:
+Example:
 
 ```bash
+conda activate lerobot_env
+
 # Run from any directory
 python -m sim.simulation.evaluate.object_error_noisy_paired
+
+# Run lerobot validation
+python -m sim.from_lerobot.val_sim_dual --run_name <name> --epoch <num> --data_id <id>
 ```
-
-Or navigate to the script directory and run directly:
-
-```bash
-cd sim/simulation/evaluate
-python object_error_noisy_paired.py
-```
-
-**Note**: Scripts that use relative data paths (like `data/...`) should still be run from their original directories to ensure the data files are found correctly.
 
 ## Project Structure
 
@@ -60,6 +81,7 @@ python object_error_noisy_paired.py
 code/
 ├── pyproject.toml          # Package configuration
 ├── README.md
+├── lerobot/                # LeRobot submodule (custom fork)
 ├── real/                   # Real robot experiments
 │   ├── __init__.py
 │   ├── model/             # Model definitions and training
@@ -67,7 +89,7 @@ code/
 │   │   ├── dual_enc_dec_cnmp.py
 │   │   ├── model_predict.py
 │   │   └── ...
-│   └── real_robot/        # Robot control code
+│   └── real_robot/        # Real robot data
 │       └── __init__.py
 ├── sim/                    # Simulation experiments
 │   ├── __init__.py
@@ -81,7 +103,7 @@ code/
 │   │   ├── environment.py
 │   │   ├── evaluate/      # Evaluation scripts
 │   │   └── ...
-│   └── lerobot/           # LeRobot integration
+│   └── from_lerobot/      # LeRobot integration for diffusion-based baselines
 │       └── __init__.py
 └── synthetic/             # Synthetic data experiments
     ├── __init__.py
@@ -89,8 +111,3 @@ code/
     └── ...
 ```
 
-## Development
-
-To add new modules, make sure to:
-1. Use relative imports within packages: `from . import module_name`
-2. Use absolute imports when importing across packages: `from sim.model import model_predict`
