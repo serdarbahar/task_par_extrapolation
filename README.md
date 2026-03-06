@@ -38,29 +38,6 @@ pip install -e ./lerobot
 pip install -e .
 ```
 
-## Usage
-
-After installation, you can import modules from anywhere:
-
-```python
-# Import from simulation package
-from sim.simulation import environment
-from sim.simulation.utils import get_context_data
-from sim.model import model_noisy_paired as dual_enc_dec_cnmp
-from sim.model import model_predict
-
-# Import from real robot package  
-from real.model import dual_enc_dec_cnmp
-from real.model import model_predict
-
-# Import from synthetic package
-from synthetic import dual_enc_dec_cnmp
-from synthetic import utils
-
-# Import from lerobot (diffusion policies)
-from lerobot.policies.dual_diffusion.modeling_dual_diffusion import DualDiffusionPolicy
-```
-
 ## Running Scripts
 
 Example:
