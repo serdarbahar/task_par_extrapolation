@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "2026_RAL"
+name = "XXXX"
 version = "0.1.0"
-description = "RAL 2026 codebase with real, sim, and synthetic packages"
+description = "Codebase for 'Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations' with real, sim, and synthetic packages"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
