@@ -1,6 +1,6 @@
 # Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations
 
-This repository contains the code for the proposed model and conducted experiments for our submitted manuscript to RAL 2026 titled 'Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations'. The code base is organized into three Python packages:
+This repository contains the code for the proposed model and conducted experiments for our submitted manuscript to IEEE RA-L 2026 titled 'Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations'. The code base is organized into three Python packages:
 - `real` - Real robot experiments
 - `sim` - Simulation experiments  
 - `synthetic` - Synthetic data experiments
