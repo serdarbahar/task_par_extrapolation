@@ -43,16 +43,12 @@ pip install -e .
 Example:
 
 ```bash
-conda activate lerobot_env
+conda activate <env_name>
 
-# Run from any directory
 python -m sim.simulation.evaluate.object_error_noisy_paired
-
-# Run lerobot validation
-python -m sim.from_lerobot.val_sim_dual --run_name <name> --epoch <num> --data_id <id>
 ```
 
-## Project Structure
+## Structure
 
 ```
 code/
