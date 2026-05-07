@@ -15,7 +15,7 @@ import os
 from tqdm import tqdm
 import sys
 
-folders = ["2/", "5/"]
+folders = ["1/"]
 
 for folder in folders:
     Y1_Paired = torch.tensor(np.load("data/perfect_paired/forward_perfect_paired_data.npy"), dtype=torch.float32)
@@ -112,9 +112,6 @@ for folder in folders:
         #torch.save(model.state_dict(), f'save/{folder}run{run_id}/perfect_paired_final_{i}.pth')
     
         return errors, losses
-    
-       
-    
         
     
     from torch.optim.lr_scheduler import LambdaLR

@@ -20,7 +20,7 @@ If you already cloned without submodules:
 ```bash
 git submodule update --init --recursive
 ```
-
+ls 
 ### 2. Create conda environment
 
 ```bash
