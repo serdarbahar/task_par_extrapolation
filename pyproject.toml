@@ -18,6 +18,7 @@ dependencies = [
     "dm-control>=1.0.23",
     "mujoco-python-viewer>=0.1.4",
     "pandas>=2.0.3",
+    "scikit-image>=0.21.0",
 ]
 
 [project.optional-dependencies]

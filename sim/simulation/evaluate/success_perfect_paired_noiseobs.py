@@ -74,7 +74,7 @@ for j in range(len(folders)):
             
             #print(f"Object {i+1}: unnormalized y={y_position}")
 
-            y_position = -0.12
+            #y_position = -0.12
             objects = [
                 {'name': 'obj',
                 'type': object_type,

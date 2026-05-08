@@ -1,5 +1,4 @@
 from copy import deepcopy
-from turtle import pu
 
 XFORW, XINV = 0.50, 0.60
 ROTATION = [-180, 180, 0]

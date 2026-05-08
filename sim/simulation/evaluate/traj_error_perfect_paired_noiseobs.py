@@ -175,18 +175,3 @@ df = pd.DataFrame(reshaped_data, index=index, columns=columns)
 save_path = RESULTS_DIR / "csv/traj_errors_perfect_paired_obsnoise1_v3.csv"
 df.to_csv(save_path)
 
-print("-" * 30)
-
-# --- Create a copy-pastable format (Tab-separated) ---
-# This is useful for direct copy-pasting
-copy_paste_format = df.to_csv(sep='\t')
-
-print("Copy the following text and paste it directly into Excel:")
-print("-" * 30)
-print(copy_paste_format)
-     
-
-                    
-            
-
-
