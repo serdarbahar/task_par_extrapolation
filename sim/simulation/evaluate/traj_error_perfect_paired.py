@@ -17,8 +17,8 @@ RESULTS_DIR = Path(__file__).parent.parent / "results"
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/", "2/", "3/", "4/", "5/"]
-subfolders = ["run2", "run1", "run1", "run2", "run2"]
+folders = ["1/"]#, "2/", "3/", "4/", "5/"]
+subfolders = ["run1"]#, "run1", "run1", "run2", "run2"]
 errors = []
 
 for j in range(len(folders)):
@@ -155,7 +155,7 @@ import pandas as pd
 
 # Reshape the 3D array into a 2D array
 # This will result in 5 rows (one for each model) and 30 columns (3 modalities x 10 cases)
-reshaped_data = errors.reshape(5, 30)
+reshaped_data = errors.reshape(len(folders), 30)
 
 # Create a pandas DataFrame for better labeling
 # Create column headers to identify each modality and case
@@ -164,7 +164,7 @@ cases = [f'Case {i+1}' for i in range(10)]
 columns = [f'{mod} - {case}' for mod in modalities for case in cases]
 
 # Create row headers (index) to identify each model
-index = [f'Model {i+1}' for i in range(5)]
+index = [f'Model {i+1}' for i in range(len(folders))]
 
 df = pd.DataFrame(reshaped_data, index=index, columns=columns)
 

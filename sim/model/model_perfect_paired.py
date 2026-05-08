@@ -13,16 +13,10 @@ class DualEncoderDecoder(nn.Module):
         self.learned_param_dim = 64
 
         self.mlp = nn.Sequential(
-            #nn.Dropout(p=dropout_p[0]),
             nn.Linear(d_param-1, 64), nn.LayerNorm(64), nn.ReLU(), 
-            #nn.Dropout(p=dropout_p[1]),
-            nn.Linear(64, self.learned_param_dim) #, nn.LayerNorm(64), nn.ReLU(),
-            #nn.Linear(64, 64)
-            #nn.Linear(64, 32)
+            nn.Linear(64, self.learned_param_dim)
         )
 
-        # --- Encoders with BatchNorm and Dropout ---
-        # Linear -> BatchNorm -> Activation -> Dropout
         self.encoder1 = nn.Sequential(
             nn.Linear(d_x + d_y1, 64), nn.LayerNorm(64), nn.ReLU(),
             nn.Linear(64, 64), nn.LayerNorm(64), nn.ReLU(),
@@ -36,8 +30,6 @@ class DualEncoderDecoder(nn.Module):
             nn.Linear(64, 128), nn.LayerNorm(128), nn.ReLU(),
             nn.Linear(128, 256)
         )
-
-        # --- Decoders with BatchNorm and Dropout ---
         self.decoder1 = nn.Sequential(
             nn.Linear(d_x + 256 + (self.learned_param_dim+1), 512), nn.LayerNorm(512), nn.ReLU(), 
             nn.Linear(512, 256), nn.LayerNorm(256), nn.ReLU(),
@@ -101,7 +93,6 @@ class DualEncoderDecoder(nn.Module):
         param_depth = param_depth.expand(-1, x_tar.shape[1], -1)  # (batch_size, num_tar, 4)
         param_loc = param_loc.expand(-1, x_tar.shape[1], -1)  # (batch_size, num_tar, 1)
         param = torch.cat((param_depth, param_loc), dim=-1)
-        #param = self.mlp(params)  # (batch_size, num_tar, 64)
         param = param.expand(-1, x_tar.shape[1], -1)  # (batch_size, num_tar, d_param)
         latent_with_par = torch.cat((latent, param), dim=-1)  # (batch_size, num_tar, 128 + 1)
         concat = torch.cat((latent_with_par, x_tar), dim=-1)  # (batch_size, num_tar, 128 + d_x) 
@@ -176,14 +167,10 @@ def get_training_sample(extra_pass, validation_indices, valid_inverses, demo_dat
     
 def loss(output, target_f, target_i, d_y1, d_y2, d_param, L_F, L_I, extra_pass):
 
-    #L_F, L_I = loss_utils.rescale_latent_representations(L_F, L_I)
-    #mse_of_pairs = loss_utils.compute_mse_of_pairs(L_F, L_I, extra_pass) # scalar
-    #distance_trajwise = loss_utils.compute_distance_trajwise(L_F, L_I, extra_pass) #scalar
-    
     log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, d_param, extra_pass) # scalar
  
-    lambda1, lambda2, lambda3 = 1, 0, 0
+    lambda1 = 1.0
 
-    return lambda1 * log_prob #+ lambda2 * mse_of_pairs + lambda3 * torch.clamp(1-distance_trajwise, min=0)
+    return lambda1 * log_prob
 
 

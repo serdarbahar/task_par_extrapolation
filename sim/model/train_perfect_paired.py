@@ -17,19 +17,22 @@ import sys
 
 folders = ["1/"]
 
-for folder in folders:
-    Y1_Paired = torch.tensor(np.load("data/perfect_paired/forward_perfect_paired_data.npy"), dtype=torch.float32)
-    Y2_Paired = torch.tensor(np.load("data/perfect_paired/inverse_perfect_paired_data.npy"), dtype=torch.float32)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+data_path = os.path.join(script_dir, "data")
 
-    Y1_Extra = torch.tensor(np.load("data/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
-    Y2_Extra = torch.tensor(np.load("data/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
+for folder in folders:
+    Y1_Paired = torch.tensor(np.load(data_path + "/perfect_paired/forward_perfect_paired_data.npy"), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(data_path + "/perfect_paired/inverse_perfect_paired_data.npy"), dtype=torch.float32)
+
+    Y1_Extra = torch.tensor(np.load(data_path + "/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
+    Y2_Extra = torch.tensor(np.load(data_path + "/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
 
     Y1 = torch.cat((Y1_Paired, Y1_Extra), dim=0)
     Y2 = torch.cat((Y2_Paired, Y2_Extra), dim=0)
 
-    CI = torch.tensor(np.load("data/" + folder + "perfect_paired/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
-    C1_Paired = torch.tensor(np.load("data/perfect_paired/context_perfect_paired_data.npy"), dtype=torch.float32)[:, [0]]
-    C1_Extra = torch.tensor(np.load("data/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0]]
+    CI = torch.tensor(np.load(data_path + "/" + folder + "perfect_paired/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
+    C1_Paired = torch.tensor(np.load(data_path + "/perfect_paired/context_perfect_paired_data.npy"), dtype=torch.float32)[:, [0]]
+    C1_Extra = torch.tensor(np.load(data_path + "/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0]]
 
     C1 = torch.cat((C1_Paired, C1_Extra), dim=0)
     C1 = (C1 - (-0.15)) / (0.30)
@@ -116,7 +119,7 @@ for folder in folders:
     
     from torch.optim.lr_scheduler import LambdaLR
 
-    for run_id in range(1, 3):
+    for run_id in range(1, 2):
         os.makedirs(f'save/{folder}run{run_id}', exist_ok=True)
         errors = []
         losses = []

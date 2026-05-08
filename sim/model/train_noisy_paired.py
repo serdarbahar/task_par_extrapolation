@@ -17,19 +17,22 @@ import sys
 
 folders = ["1/","2/", "3/", "4/", "5/"]
 
-for folder in folders:
-    Y1_Paired = torch.tensor(np.load("data/noisy_paired/forward_noisy_paired_data.npy"), dtype=torch.float32)
-    Y2_Paired = torch.tensor(np.load("data/noisy_paired/inverse_noisy_paired_data.npy"), dtype=torch.float32)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+data_path = os.path.join(script_dir, "data")
 
-    Y1_Extra = torch.tensor(np.load("data/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
-    Y2_Extra = torch.tensor(np.load("data/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
+for folder in folders:
+    Y1_Paired = torch.tensor(np.load(data_path + "/noisy_paired/forward_noisy_paired_data.npy"), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(data_path + "/noisy_paired/inverse_noisy_paired_data.npy"), dtype=torch.float32)
+
+    Y1_Extra = torch.tensor(np.load(data_path + "/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
+    Y2_Extra = torch.tensor(np.load(data_path + "/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
 
     Y1 = torch.cat((Y1_Paired, Y1_Extra), dim=0)
     Y2 = torch.cat((Y2_Paired, Y2_Extra), dim=0)
 
-    CI = torch.tensor(np.load("data/" + folder + "noisy_paired/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
-    C1_Paired = torch.tensor(np.load("data/noisy_paired/context_noisy_paired_data.npy"), dtype=torch.float32)[:, [0,1]]
-    C1_Extra = torch.tensor(np.load("data/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0, 1]]
+    CI = torch.tensor(np.load(data_path + "/" + folder + "noisy_paired/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
+    C1_Paired = torch.tensor(np.load(data_path + "/noisy_paired/context_noisy_paired_data.npy"), dtype=torch.float32)[:, [0,1]]
+    C1_Extra = torch.tensor(np.load(data_path + "/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0, 1]]
 
     C1 = torch.cat((C1_Paired, C1_Extra), dim=0)
     C1 = (C1 - (-0.15)) / (0.30)

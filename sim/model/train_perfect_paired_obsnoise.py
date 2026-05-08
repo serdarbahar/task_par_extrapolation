@@ -17,19 +17,22 @@ import sys
 
 folders = ["1/"]
 
-for folder in folders:
-    Y1_Paired = torch.tensor(np.load("data/perfect_paired_obsnoise1/forward_perfect_paired_data.npy"), dtype=torch.float32)
-    Y2_Paired = torch.tensor(np.load("data/perfect_paired_obsnoise1/inverse_perfect_paired_data.npy"), dtype=torch.float32)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+data_path = os.path.join(script_dir, "data")
 
-    Y1_Extra = torch.tensor(np.load("data/" + folder + "test_extra_obsnoise1/forward_extra_obsnoise1_data.npy"), dtype=torch.float32)
-    Y2_Extra = torch.tensor(np.load("data/" + folder + "test_extra_obsnoise1/inverse_extra_obsnoise1_data.npy"), dtype=torch.float32)
+for folder in folders:
+    Y1_Paired = torch.tensor(np.load(data_path + "/perfect_paired_obsnoise1/forward_perfect_paired_data.npy"), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(data_path + "/perfect_paired_obsnoise1/inverse_perfect_paired_data.npy"), dtype=torch.float32)
+
+    Y1_Extra = torch.tensor(np.load(data_path + "/" + folder + "test_obsnoise1/forward_extra_obsnoise1_data.npy"), dtype=torch.float32)
+    Y2_Extra = torch.tensor(np.load(data_path + "/" + folder + "test_obsnoise1/inverse_extra_obsnoise1_data.npy"), dtype=torch.float32)
 
     Y1 = torch.cat((Y1_Paired, Y1_Extra), dim=0)
     Y2 = torch.cat((Y2_Paired, Y2_Extra), dim=0)
 
-    CI = torch.tensor(np.load("data/" + folder + "perfect_paired_obsnoise1/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
-    C1_Paired = torch.tensor(np.load("data/perfect_paired_obsnoise1/context_perfect_paired_data.npy"), dtype=torch.float32)[:, [0]]
-    C1_Extra = torch.tensor(np.load("data/" + folder + "test_extra_obsnoise1/context_extra_obsnoise1_data.npy"), dtype=torch.float32)[:, [0]]
+    CI = torch.tensor(np.load(data_path + "/" + folder + "perfect_paired_obsnoise1/context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
+    C1_Paired = torch.tensor(np.load(data_path + "/perfect_paired_obsnoise1/context_perfect_paired_data.npy"), dtype=torch.float32)[:, [0]]
+    C1_Extra = torch.tensor(np.load(data_path + "/" + folder + "test_obsnoise1/context_extra_obsnoise1_data.npy"), dtype=torch.float32)[:, [0]]
 
     C1 = torch.cat((C1_Paired, C1_Extra), dim=0)
     C1 = (C1 - (-0.15)) / (0.30)
@@ -40,7 +43,6 @@ for folder in folders:
         max_dim = torch.maximum(Y1[:, :, dim].max(), Y2[:, :, dim].max())
         Y1[:, :, dim] = (Y1[:, :, dim] - min_dim) / (max_dim - min_dim)
         Y2[:, :, dim] = (Y2[:, :, dim] - min_dim) / (max_dim - min_dim)
-        #print(f"Dimension {dim}: min={min_dim}, max={max_dim}")
 
     num_demo = Y1.shape[0]
     time_len = Y1.shape[1]
@@ -71,7 +73,7 @@ for folder in folders:
 
     def train(model, optimizer, scheduler, EPOCHS, run_id, unpaired_traj=True):
         os.makedirs(f'logs/{folder}run{run_id}', exist_ok=True)
-        sys.stdout = open(f'logs/{folder}run{run_id}/perfect_train_log.txt', 'w')
+        sys.stdout = open(f'logs/{folder}run{run_id}/perfect_train_v6_log.txt', 'w')
         errors = []
         losses = []
         #apply gradnorm
@@ -91,8 +93,6 @@ for folder in folders:
             loss = dual_enc_dec_cnmp.loss(output, y_tar_f, y_tar_i, d_y1, d_y2, d_param, L_F.squeeze(1), L_I.squeeze(1), extra_pass)
             loss.backward()
 
-            #torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
-
             optimizer.step()
             scheduler.step()
 
@@ -104,9 +104,7 @@ for folder in folders:
 
                 if min(errors) == errors[-1]:
                     tqdm.write(f"Run ID: {run_id}, Saved model epoch {i}, Train loss: {loss.item():6f}, Validation error: {epoch_val_error:6f}")
-                #tqdm.write(f"Run ID: {run_id}, Saved model epoch {i}, Train loss: {loss.item():6f}")
-                    #torch.save(model.state_dict(), f'save/{folder}run{run_id}/perfect_paired_{i}.pth')
-                    torch.save(model.state_dict(), f'save/{folder}run{run_id}/perfect_paired.pth')
+                    torch.save(model.state_dict(), f'save/{folder}run{run_id}/perfect_paired_obsnoise1.pth')
                     
         # save last model
         #torch.save(model.state_dict(), f'save/{folder}run{run_id}/perfect_paired_final_{i}.pth')

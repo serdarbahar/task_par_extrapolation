@@ -24,23 +24,26 @@ mode = sys.argv[1]
 if mode not in ["perfect", "noisy"]:
     raise ValueError("Invalid mode. Choose from 'perfect' or 'noisy'.")
 
-for folder in folders:
-    Y1_Paired = torch.tensor(np.load("data/" + mode + "_unpaired/forward_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
-    Y2_Paired = torch.tensor(np.load("data/" + mode + "_unpaired/inverse_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+data_path = os.path.join(script_dir, "data")
 
-    Y1_Extra = torch.tensor(np.load("data/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
-    Y2_Extra = torch.tensor(np.load("data/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
+for folder in folders:
+    Y1_Paired = torch.tensor(np.load(data_path + "/" + mode + "_unpaired/forward_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(data_path + "/" + mode + "_unpaired/inverse_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
+
+    Y1_Extra = torch.tensor(np.load(data_path + "/" + folder + "forward_extra_data.npy"), dtype=torch.float32)
+    Y2_Extra = torch.tensor(np.load(data_path + "/" + folder + "inverse_extra_data.npy"), dtype=torch.float32)
 
     Y1 = torch.cat((Y1_Paired, Y1_Extra), dim=0)
     Y2 = torch.cat((Y2_Paired, Y2_Extra), dim=0)
 
-    F_CI = torch.tensor(np.load("data/" + folder + mode + "_unpaired/forward_context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
-    I_CI = torch.tensor(np.load("data/" + folder + mode + "_unpaired/inverse_context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
+    F_CI = torch.tensor(np.load(data_path + "/" + folder + mode + "_unpaired/forward_context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
+    I_CI = torch.tensor(np.load(data_path + "/" + folder + mode + "_unpaired/inverse_context_pretrained_features_lower_train_dim75.npy"), dtype=torch.float32)
 
-    F_C1_Paired = torch.tensor(np.load("data/" + mode + "_unpaired/forward_context_" + mode + "_unpaired_data.npy"), dtype=torch.float32)[:, [0]]
-    I_C1_Paired = torch.tensor(np.load("data/" + mode + "_unpaired/inverse_context_" + mode + "_unpaired_data.npy"), dtype=torch.float32)[:, [0]]
-    F_C1_Extra = torch.tensor(np.load("data/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0]]
-    I_C1_Extra = torch.tensor(np.load("data/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0 if mode == "perfect" else 1]]
+    F_C1_Paired = torch.tensor(np.load(data_path + "/" + mode + "_unpaired/forward_context_" + mode + "_unpaired_data.npy"), dtype=torch.float32)[:, [0]]
+    I_C1_Paired = torch.tensor(np.load(data_path + "/" + mode + "_unpaired/inverse_context_" + mode + "_unpaired_data.npy"), dtype=torch.float32)[:, [0]]
+    F_C1_Extra = torch.tensor(np.load(data_path + "/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0]]
+    I_C1_Extra = torch.tensor(np.load(data_path + "/" + folder + "context_extra_data.npy"), dtype=torch.float32)[:, [0 if mode == "perfect" else 1]]
 
     F_C1 = torch.cat((F_C1_Paired, F_C1_Extra), dim=0)
     I_C1 = torch.cat((I_C1_Paired, I_C1_Extra), dim=0)
