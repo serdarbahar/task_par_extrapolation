@@ -1,86 +1,27 @@
 # Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations
 
-The code base is organized into three Python packages:
-- `real` - Real robot experiments
-- `sim` - Simulation experiments  
-- `synthetic` - Synthetic data experiments
+This repository includes the source code for the paper "Task Parameter Extrapolation via Learning Inverse Tasks from Forward Demonstrations" by Serdar Bahar, Fatih Doğangün, Matteo Saveriano, Yukie Nagai, and Emre Uğur.
 
-## Requirements
+We propose a novel joint learning framework that effectively **transfers knowledge from a forward task to its inverse counterpart** by learning a **common representation for both**. Our method can **invert executions for completely novel tasks** by **leveraging forward-only demonstrations**. We demonstrate the extrapolation capabilities of our framework through ablation studies and experiments in simulated and real-world environments that require complex manipulation skills with a diverse set of objects and tools, where we outperform diffusion-based and multimodal VAE alternatives.
 
-- Python >= 3.12
-- Conda
+*Preprint:* https://arxiv.org/abs/2603.05576 \
+*IEEE Xplore:* ... \
+*Video:* ...
 
 ## Installation
 
-### 1. Clone with submodules
-
-Clone the repo with "--recurse-submodules" flag.
-
-If you already cloned without submodules:
 ```bash
-git submodule update --init --recursive
-```
-ls 
-### 2. Create conda environment
-
-```bash
-conda create -n <env_name> python=3.12 -y
-conda activate <env_name>
+git clone --recursive task_par_extrapolation
+cd task_par_extrapolation
+uv sync
+source .venv/bin/activate
 ```
 
-### 3. Install packages
+## Datasets
 
-```bash
-# Install lerobot (custom fork with modifications)
-pip install -e ./lerobot
+Datasets in the LeRobotDataset format for simulation and real-world experiments can be downloaded from HuggingFace: 
+> [Simulation](https://huggingface.co/collections/serdarbahar/task-parameter-extrapolation-simulation-dataset), [Real - Tool](https://huggingface.co/collections/serdarbahar/task-parameter-extrapolation-tool-extrapolation-datasets), [Real - Glass Hanging](https://huggingface.co/collections/serdarbahar/task-parameter-extrapolation-glass-hanging-datasets)
 
-# Install main packages (real, sim, synthetic)
-pip install -e .
-```
-
-## Running Scripts
-
-Example:
-
-```bash
-conda activate <env_name>
-
-python -m sim.simulation.evaluate.object_error_noisy_paired
-```
-
-## Structure
-
-```
-code/
-├── pyproject.toml          # Package configuration
-├── README.md
-├── lerobot/                # LeRobot submodule (custom fork)
-├── real/                   # Real robot experiments
-│   ├── __init__.py
-│   ├── model/             # Model definitions and training
-│   │   ├── __init__.py
-│   │   ├── dual_enc_dec_cnmp.py
-│   │   ├── model_predict.py
-│   │   └── ...
-│   └── real_robot/        # Real robot data
-│       └── __init__.py
-├── sim/                    # Simulation experiments
-│   ├── __init__.py
-│   ├── model/             # Model definitions
-│   │   ├── __init__.py
-│   │   ├── model_noisy_paired.py
-│   │   ├── model_perfect_paired.py
-│   │   └── ...
-│   ├── simulation/        # MuJoCo simulation
-│   │   ├── __init__.py
-│   │   ├── environment.py
-│   │   ├── evaluate/      # Evaluation scripts
-│   │   └── ...
-│   └── from_lerobot/      # LeRobot integration for diffusion-based baselines
-│       └── __init__.py
-└── synthetic/             # Synthetic data experiments
-    ├── __init__.py
-    ├── dual_enc_dec_cnmp.py
-    └── ...
-```
+### Additional
+- [Wandb runs](https://api.wandb.ai/links/serdarbahar-colors/dxgl84z4) for hyperparameter sweeps and experiment runs for diffusion-based baselines.
 
