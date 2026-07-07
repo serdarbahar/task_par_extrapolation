@@ -24,4 +24,4 @@ Datasets in the LeRobotDataset format for simulation and real-world experiments 
 
 ### Additional
 - [Wandb runs](https://api.wandb.ai/links/serdarbahar-colors/dxgl84z4) for hyperparameter sweeps and experiment runs for diffusion-based baselines.
-
+- Diffusion policy-based baselines are implemented using the [LeRobot library](https://github.com/huggingface/lerobot).
