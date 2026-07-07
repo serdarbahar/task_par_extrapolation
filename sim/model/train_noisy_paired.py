@@ -6,16 +6,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import importlib
-from . import validate_model
-from . import model_noisy_paired as dual_enc_dec_cnmp
-from . import utils
-importlib.reload(dual_enc_dec_cnmp)
-importlib.reload(utils)
+import validate_model
+import model_noisy_paired as dual_enc_dec_cnmp
+import utils
 import os
 from tqdm import tqdm
 import sys
 
-folders = ["1/","2/", "3/", "4/", "5/"]
+folders = ["6/","7/", "8/"]
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 data_path = os.path.join(script_dir, "data")

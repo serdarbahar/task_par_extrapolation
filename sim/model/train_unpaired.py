@@ -1,23 +1,18 @@
 import torch
-import torch.nn.functional as F
-import torch.distributions as D
 import torch.optim as optim
-import matplotlib.pyplot as plt
 import numpy as np
-import math
 import importlib
-from . import validate_model_unpaired as validate_model
-from . import model_unpaired as dual_enc_dec_cnmp
-from . import utils
-importlib.reload(dual_enc_dec_cnmp)
-importlib.reload(utils)
+import validate_model_unpaired as validate_model
+import model_unpaired as dual_enc_dec_cnmp
+import utils
 import os
+import sys
 from tqdm import tqdm
 
-folders = ["1/","2/","3/","4/","5/"]
+folders = ["6/", "7/", "8/"]
 
 # set mode from command line argument, require the argument to be passed
-import sys
+
 if len(sys.argv) < 2:
     raise ValueError("Please provide the mode as a command line argument: 'perfect', 'noisy', or 'unpaired'.")
 mode = sys.argv[1]
@@ -135,7 +130,7 @@ for folder in folders:
         losses = []
         errors_with_latent = []
 
-        EPOCHS = 80_000
+        EPOCHS = 50_000
         learning_rate = 1e-3
         model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x, d_y1, d_y2, d_param)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate, weight_decay=1e-2)

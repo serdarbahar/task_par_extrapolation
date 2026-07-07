@@ -298,8 +298,8 @@ for POS_SIGMA in [0.0025, 0.005, 0.01]:
 
         print("Accuracy when ", noise_idx, POS_SIGMA, CAM_SIGMA, np.mean(col == true_col))
 
-        np.save(f"data/perfect_paired_obsnoise{noise_idx}/forward_perfect_paired_data.npy", forward_data[:,:,1:]) # type: ignore
-        np.save(f"data/perfect_paired_obsnoise{noise_idx}/inverse_perfect_paired_data.npy", inverse_data[:,:,1:]) # type: ignore
-        np.save(f"data/perfect_paired_obsnoise{noise_idx}/context_perfect_paired_data.npy", new_context_data) # type: ignore
+        #np.save(f"data/perfect_paired_obsnoise{noise_idx}/forward_perfect_paired_data.npy", forward_data[:,:,1:]) # type: ignore
+        #np.save(f"data/perfect_paired_obsnoise{noise_idx}/inverse_perfect_paired_data.npy", inverse_data[:,:,1:]) # type: ignore
+        #np.save(f"data/perfect_paired_obsnoise{noise_idx}/context_perfect_paired_data.npy", new_context_data) # type: ignore
 
 

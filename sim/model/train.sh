@@ -11,6 +11,7 @@ set -e  # exit if any command fails
 #python train_unpaired.py perfect
 
 echo "---Starting training unpaired noisy---"
+python train_noisy_paired.py
 python train_unpaired.py noisy
 
 echo "---Training completed---"

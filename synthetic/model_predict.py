@@ -1,15 +1,16 @@
 import torch
-import numpy as np
+from torch.nn import Softplus
 
-def predict_inverse(model, time_len, condition_points, d_x, d_y1, d_y2):
+def predict_inverse(model, time_len, context, condition_points, d_x, d_y1, d_y2):
     
     num_conditions = len(condition_points)
-    obs = torch.zeros((1, num_conditions, d_x + d_y1))
-    mask = torch.eye(num_conditions).repeat(1,1,1)
+    obs = torch.zeros((1, num_conditions, d_x + d_y1), device=model.device)
+    params = context.reshape(1, 1, -1)
+    mask = torch.eye(num_conditions, device=model.device).repeat(1,1,1)
     mask = [mask, mask]
     for condition in condition_points:
-        x_obs = torch.tensor(condition[0]).reshape(1,1)
-        y_obs = condition[1].reshape(1,d_y1)
+        x_obs = torch.tensor(condition[0], device=model.device).reshape(1,1)
+        y_obs = condition[1].detach().clone().reshape(1,d_y1)
         obs[0][condition_points.index(condition)] = torch.cat((x_obs, y_obs), dim=-1) 
     
     means = torch.zeros(0)
@@ -18,24 +19,25 @@ def predict_inverse(model, time_len, condition_points, d_x, d_y1, d_y2):
     with torch.no_grad():
         T = torch.linspace(0,1,time_len).reshape(1, time_len, -1)
         obs = torch.cat((obs,obs), dim=-1)
-        output, _, __, ___ = model(obs, mask, T, False, p=1)
+        output, _, __, ___ = model(obs, params, mask, T, False, p=1)
         mean1, std1, mean2, std2 = output.chunk(4, dim=-1)
-        std2 = np.log(1+np.exp(std2))
-        std1 = np.log(1+np.exp(std1))
+        std2 = Softplus()(std2)
+        std1 = Softplus()(std1)
         means = mean2
         stds = std2
     
     return means[0], stds[0]
 
-def predict_forward_forward(model, time_len, condition_points, d_x, d_y1, d_y2):
+def predict_forward_forward(model, time_len, context, condition_points, d_x, d_y1, d_y2):
     
     num_conditions = len(condition_points)
-    obs = torch.zeros((1, num_conditions, d_x + d_y1))
-    mask = torch.eye(num_conditions).repeat(1,1,1)
+    obs = torch.zeros((1, num_conditions, d_x + d_y1), device=model.device)
+    params = context.reshape(1, 1, -1)
+    mask = torch.eye(num_conditions, device=model.device).repeat(1,1,1)
     mask = [mask, mask]
     for condition in condition_points:
-        x_obs = torch.tensor(condition[0]).reshape(1,1)
-        y_obs = condition[1].reshape(1, d_y1)
+        x_obs = torch.tensor(condition[0], device=model.device).reshape(1,1)
+        y_obs = condition[1].detach().clone().reshape(1,d_y1)
         obs[0][condition_points.index(condition)] = torch.cat((x_obs, y_obs), dim=-1) 
     
     means = torch.zeros(0)
@@ -44,25 +46,26 @@ def predict_forward_forward(model, time_len, condition_points, d_x, d_y1, d_y2):
     with torch.no_grad():
         T = torch.linspace(0,1,time_len).reshape(1, time_len, -1)
         obs = torch.cat((obs,obs), dim=-1)
-        output, _, __, ___ = model(obs, mask, T, False, p=1)
+        output, _, __, ___ = model(obs, params, mask, T, False, p=1)
         mean1, std1, mean2, std2 = output.chunk(4, dim=-1)
-        std2 = np.log(1+np.exp(std2))
-        std1 = np.log(1+np.exp(std1))
+        std2 = Softplus()(std2)
+        std1 = Softplus()(std1)
         means = mean1
         stds = std1
     
     return means[0], stds[0]
 
 
-def predict_forward(model, time_len, condition_points, d_x, d_y1, d_y2):
+def predict_forward(model, time_len, context, condition_points, d_x, d_y1, d_y2):
     
     num_conditions = len(condition_points)
-    obs = torch.zeros((1, num_conditions, d_x + d_y1))
-    mask = torch.eye(num_conditions).repeat(1,1,1)
+    obs = torch.zeros((1, num_conditions, d_x + d_y1), device=model.device)
+    params = context.reshape(1, 1, -1)
+    mask = torch.eye(num_conditions, device=model.device).repeat(1,1,1)
     mask = [mask, mask]
     for condition in condition_points:
-        x_obs = torch.tensor(condition[0]).reshape(1,1)
-        y_obs = condition[1].reshape(1, d_y2)
+        x_obs = torch.tensor(condition[0], device=model.device).reshape(1,1)
+        y_obs = condition[1].detach().clone().reshape(1,d_y1)
         obs[0][condition_points.index(condition)] = torch.cat((x_obs, y_obs), dim=-1) 
 
     means = torch.zeros(0)
@@ -71,24 +74,25 @@ def predict_forward(model, time_len, condition_points, d_x, d_y1, d_y2):
     with torch.no_grad():
         T = torch.linspace(0,1,time_len).reshape(1, time_len, -1)
         obs = torch.cat((obs,obs), dim=-1)
-        output, _, __, ___ = model(obs, mask, T, False, p=2)
+        output, _, __, ___ = model(obs, params, mask, T, False, p=2)
         mean1, std1, mean2, std2 = output.chunk(4, dim=-1)
-        std2 = np.log(1+np.exp(std2))
-        std1 = np.log(1+np.exp(std1))
+        std2 = Softplus()(std2)
+        std1 = Softplus()(std1)
         means = mean1
         stds = std1
     
     return means[0], stds[0]
 
-def predict_inverse_inverse(model, time_len, condition_points, d_x, d_y1, d_y2):
+def predict_inverse_inverse(model, time_len, context, condition_points, d_x, d_y1, d_y2):
     
     num_conditions = len(condition_points)
-    obs = torch.zeros((1, num_conditions, d_x + d_y1))
-    mask = torch.eye(num_conditions).repeat(1,1,1)
+    obs = torch.zeros((1, num_conditions, d_x + d_y1), device=model.device)
+    params = context.reshape(1, 1, -1)
+    mask = torch.eye(num_conditions, device=model.device).repeat(1,1,1)
     mask = [mask, mask]
     for condition in condition_points:
-        x_obs = torch.tensor(condition[0]).reshape(1,1)
-        y_obs = condition[1].reshape(1, d_y2)
+        x_obs = torch.tensor(condition[0], device=model.device).reshape(1,1)
+        y_obs = condition[1].detach().clone().reshape(1,d_y1)
         obs[0][condition_points.index(condition)] = torch.cat((x_obs, y_obs), dim=-1) 
 
     means = torch.zeros(0)
@@ -97,10 +101,10 @@ def predict_inverse_inverse(model, time_len, condition_points, d_x, d_y1, d_y2):
     with torch.no_grad():
         T = torch.linspace(0,1,time_len).reshape(1, time_len, -1)
         obs = torch.cat((obs,obs), dim=-1)
-        output, _, __, ____ = model(obs, mask, T, False, p=2)
+        output, _, __, ____ = model(obs, params, mask, T, False, p=2)
         mean1, std1, mean2, std2 = output.chunk(4, dim=-1)
-        std2 = np.log(1+np.exp(std2))
-        std1 = np.log(1+np.exp(std1))
+        std2 = Softplus()(std2)
+        std1 = Softplus()(std1)
         means = mean2
         stds = std2
     

@@ -1,11 +1,14 @@
 # Model saves and experiment tracking
 **/save/
 **/wandb/
+**/runs*/
+data/
 
 # Large output directories
 **/results/
 **/videos/
-
+**/logs/
+**/mvae/data*/
 # Python
 __pycache__/
 *.py[cod]

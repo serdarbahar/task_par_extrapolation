@@ -26,7 +26,7 @@ if mode not in ["perfect", "noisy"]:
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/", "2/", "3/", "4/", "5/"]
+folders = ["6/", "7/", "8/"]
 subfolder = "run1"
 
 errors = []
@@ -163,13 +163,13 @@ cases = [f'Case {i+1}' for i in range(10)]
 columns = [f'{mod} - {case}' for mod in modalities for case in cases]
 
 # Create row headers (index) to identify each model
-index = [f'Model {i+1}' for i in range(5)]
+index = [f'Model {i+1}' for i in range(6,9)]
 
 df = pd.DataFrame(reshaped_data, index=index, columns=columns)
 
 # --- Save to a CSV file (Recommended Method) ---
 # This file can be directly opened with Excel
-save_path = os.path.join(RESULTS_DIR, 'csv', 'object_errors_' + mode + '_unpaired.csv')
+save_path = os.path.join(RESULTS_DIR, 'csv', 'traj_errors_' + mode + '_unpaired.csv')
 df.to_csv(save_path, index=True)
 
 print("Data saved to error_values.csv")

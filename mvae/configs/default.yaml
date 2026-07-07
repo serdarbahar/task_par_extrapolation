@@ -1,0 +1,54 @@
+# Config for the xArm7 real-robot LeRobot dataset.
+#
+# Layout it expects on disk:
+#   <data_root>/data/chunk-*/file-*.parquet   -- 84 train episodes
+#   <data_root>/test/chunk-*/file-*.parquet   -- 40 test  episodes
+#
+# Run:
+#   python train.py --config configs/real.yaml data.data_root=/abs/path/to/lerobot_real
+#   python test.py  --config configs/real.yaml
+
+seed: 0
+exp_name: mvae_sim
+output_dir: runs
+
+data:
+  variant: sim             # picks up real-robot constants in lerobot_data.py
+  data_root: ./data/1
+  seq_len: 200              # full episode length; no sub-sampling for this dataset
+  batch_size: 16
+  paux: 0.25                # auxiliary-pass probability in the train mixture
+  val_split: 0.20           # ignored — the datamodule hard-clamps to ≤2 aux for val
+  num_workers: 0
+
+model:
+  latent_dim: 32
+  action_dim: 8             # Joint 1..7 + Position X + Position Y
+
+  task_modality: vector      # use the CNN encoder/decoder for ψ
+  task_image_channels: 1
+  task_image_hw: [42, 42]
+  cnn_hidden: 256
+
+  # Trajectory transformer config (forward + inverse share these hyperparams).
+  d_model: 32
+  num_layers: 6
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+
+  beta: 1.0
+  llik_scaling: auto        # balance recon scales across modalities
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+
+trainer:
+  accelerator: auto
+  devices: 1
+  max_epochs: 100
+  precision: 32-true
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

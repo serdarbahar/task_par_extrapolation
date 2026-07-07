@@ -1,11 +1,11 @@
 import numpy as np
-from . import utils
-from . import model_predict
+import utils
+import model_predict
 import torch
 
 def val(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, time_len=200):
 
-    [_, __, Y1, Y2] = demo_data
+    [_, __, Y1, Y2, C] = demo_data
     error = 0
     plot_id = np.random.randint(0, len(validation_indices))
     for validation_idx in validation_indices:
@@ -19,14 +19,15 @@ def val(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, time
         time = [time[i] for i in idx]
         f_condition_points = [[t, Y1[validation_idx, i:i+1]] for t,i in zip(time, idx)]
         i_condition_points = [[t, Y2[validation_idx, i:i+1]] for t,i in zip(time, idx)]
+        context = C[validation_idx]
 
-        fi_means, fi_stds = model_predict.predict_inverse(model, time_len,
+        fi_means, fi_stds = model_predict.predict_inverse(model, time_len, context,
                                                           f_condition_points, d_x, d_y1, d_y2)
-        ff_means, ff_stds = model_predict.predict_forward_forward(model, time_len,
+        ff_means, ff_stds = model_predict.predict_forward_forward(model, time_len, context,
                                                                    f_condition_points, d_x, d_y1, d_y2)
-        ii_means, ii_stds = model_predict.predict_inverse_inverse(model, time_len, 
+        ii_means, ii_stds = model_predict.predict_inverse_inverse(model, time_len, context,
                                                                   i_condition_points, d_x, d_y1, d_y2)
-        if_means, if_stds = model_predict.predict_forward(model, time_len,
+        if_means, if_stds = model_predict.predict_forward(model, time_len, context,
                                                           i_condition_points, d_x, d_y1, d_y2)
         
         if epoch_count % 10_000 == 0 and validation_idx == validation_indices[plot_id]:
@@ -41,10 +42,6 @@ def val(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, time
     
     return error / (len(validation_indices) * 4)  # average error over all validation indices and both forward and inverse predictions
 
-
-import numpy as np
-from . import utils
-from . import model_predict
 
 def val_extra(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, d_param, time_len=200):
 

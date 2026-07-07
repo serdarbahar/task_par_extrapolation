@@ -1,0 +1,17 @@
+uv run train.py --config configs/aux34_1.yaml --run_name 34_1
+uv run train.py --config configs/aux34_9.yaml --run_name 34_9
+uv run train.py --config configs/aux36_1.yaml --run_name 36_1
+uv run train.py --config configs/aux36_9.yaml --run_name 36_9
+uv run train.py --config configs/aux46_1.yaml --run_name 46_1
+uv run train.py --config configs/aux46_9.yaml --run_name 46_9
+uv run train.py --config configs/aux346_1.yaml --run_name 346_1
+uv run train.py --config configs/aux346_9.yaml --run_name 346_9
+uv run train.py --config configs/extra4_1.yaml --run_name extra4_1
+uv run train.py --config configs/extra4_9.yaml --run_name extra4_9
+uv run train.py --config configs/extra4_0.yaml --run_name extra4_0
+uv run train.py --config configs/extra3_0.yaml --run_name extra3_0
+uv run train.py --config configs/extra3_1.yaml --run_name extra3_1
+uv run train.py --config configs/extra3_9.yaml --run_name extra3_9
+uv run train.py --config configs/extra6_0.yaml --run_name extra6_0
+uv run train.py --config configs/extra6_1.yaml --run_name extra6_1
+uv run train.py --config configs/extra6_9.yaml --run_name extra6_9

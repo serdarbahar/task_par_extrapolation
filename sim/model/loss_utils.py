@@ -2,7 +2,7 @@ import torch
 import torch.nn.functional as F
 import torch.distributions as D
 
-def log_prob_loss(output, targets_f, targets_i, d_y1, d_y2, d_param, extra_pass): # output (num_traj, num_tar, 2*d_y1 + 2*d_y2), targets (num_traj, num_tar, d_y1 + d_y2)
+def log_prob_loss(output, targets_f, targets_i, d_y1, d_y2, extra_pass): # output (num_traj, num_tar, 2*d_y1 + 2*d_y2), targets (num_traj, num_tar, d_y1 + d_y2)
     
     d_sm_1 = d_y1
     d_sm_2 = d_y2
@@ -31,7 +31,7 @@ def log_prob_loss(output, targets_f, targets_i, d_y1, d_y2, d_param, extra_pass)
     #total_loss = weighted_log_prob_f + weighted_log_prob_i
     total_loss = log_prob_f + log_prob_i
 
-    return -0.5 * total_loss.mean()  # scalar
+    return -0.5 * total_loss.mean()  # scalar # -0.5
 
 def compute_mse_of_pairs(L_F, L_I, extra_pass): #L_F/I (num_traj, 128)
 

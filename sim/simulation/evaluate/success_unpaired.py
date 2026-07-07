@@ -18,8 +18,9 @@ MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "save"
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 
 XFORW, XINV = 0.50, 0.60
-folders = ["1/", "2/", "3/", "4/", "5/"]
+folders = ["6/", "7/", "8/"]
 subfolder = "run1/"
+
 
 if len(sys.argv) < 2:
     raise ValueError("Please provide the mode as a command line argument: 'perfect' or 'noisy'")
@@ -31,8 +32,8 @@ for j in range(len(folders)):
 
     folder = folders[j]
 
-    Y1_Paired = torch.tensor(np.load(DATA_DIR / mode + "_unpaired" / "forward_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
-    Y2_Paired = torch.tensor(np.load(DATA_DIR / mode + "_unpaired" / "inverse_" + mode + "_unpaired_data.npy"), dtype=torch.float32)
+    Y1_Paired = torch.tensor(np.load(DATA_DIR / (mode + "_unpaired/"  "forward_" + mode + "_unpaired_data.npy")), dtype=torch.float32)
+    Y2_Paired = torch.tensor(np.load(DATA_DIR / (mode + "_unpaired/"  "inverse_" + mode + "_unpaired_data.npy")), dtype=torch.float32)
 
     Y1_Extra = torch.tensor(np.load(DATA_DIR / folder / "forward_extra_data.npy"), dtype=torch.float32)
     Y2_Extra = torch.tensor(np.load(DATA_DIR / folder / "inverse_extra_data.npy"), dtype=torch.float32)
@@ -68,6 +69,8 @@ for j in range(len(folders)):
             y_position = high_level_test_context_data[i, 6]
             orientation = high_level_test_context_data[i, 3:6]
             size = high_level_test_context_data[i, :3]
+
+
 
             print(size)
             print(f"Object {i+1}: unnormalized y={y_position}")

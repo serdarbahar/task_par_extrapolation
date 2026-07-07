@@ -1,6 +1,6 @@
 import numpy as np
-from . import utils
-from . import model_predict
+import utils
+import model_predict
 import torch
 
 def val(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, d_param, time_len=200):
@@ -45,10 +45,6 @@ def val(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, d_pa
     model.train()
     return error / (len(validation_indices) * 4)  # average error over all validation indices and both forward and inverse predictions
 
-
-import numpy as np
-from . import utils
-from . import model_predict
 
 def val_only_extra(model, validation_indices, epoch_count, demo_data, d_x, d_y1, d_y2, 
                    time_len=200, plot_freq=200_000):

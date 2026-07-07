@@ -18,8 +18,10 @@ RESULTS_DIR = Path(__file__).parent.parent / "results"
 
 XFORW, XINV = 0.50, 0.60
 
-folders = ["1/", "2/", "3/", "4/", "5/"]
-subfolders = ["run2/", "run2/", "run2/", "run1/", "run1/"]
+np.random.seed(42)
+
+folders = ["6/", "7/", "8/"]
+subfolders = ["run2/", "run2/", "run2/"]
 
 for j in range(len(folders)):
 
@@ -49,7 +51,7 @@ for j in range(len(folders)):
         }
 
     forward = False
-    modalities = [2]  # sphere, box, cylinder
+    modalities = [0,1,2]  # sphere, box, cylinder
     for modality in modalities:
         indices = [i for i in range(0, 10)] if modality == 0 else ([i for i in range(10, 20)] if modality == 1 else [i for i in range(20, 30)])
         object_type = 'sphere' if modality == 0 else 'box'
@@ -61,8 +63,6 @@ for j in range(len(folders)):
             orientation = high_level_test_context_data[i, 3:6]
             size = high_level_test_context_data[i, :3]
 
-            print(size)
-            print(f"Object {i+1}: unnormalized y={y_position}")
 
             objects = [
                 {'name': 'obj',
@@ -131,7 +131,7 @@ for j in range(len(folders)):
                 }
                 env._set_joint_position(target, max_iters=200)
 
-                print(traj_mean[i][7] * (normalization_values['traj'][7]['max'] - normalization_values['traj'][7]['min']) + normalization_values['traj'][7]['min'])
+                #print(traj_mean[i][7] * (normalization_values['traj'][7]['max'] - normalization_values['traj'][7]['min']) + normalization_values['traj'][7]['min'])
 
             print()
 

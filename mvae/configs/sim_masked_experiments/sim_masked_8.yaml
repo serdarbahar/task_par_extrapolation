@@ -1,0 +1,60 @@
+# Masked-training variant of the sim config.
+#
+# Same dataset and architecture as default.yaml, but during EVERY split
+# (train / val / test) each originally-valid timestep is independently hidden
+# from the encoder with probability `data.mask_prob`. The decoder and the
+# reconstruction loss still see the full trajectory, so the model is trained
+# to IMPUTE the masked positions rather than just autoencode.
+#
+# Run:
+#   python train.py --config configs/sim_masked.yaml
+#   python test.py  --config configs/sim_masked.yaml
+#
+# At inference time, use `datamodule.make_obs_mask` (or `infer.py`) to control
+# exactly which timesteps the encoder sees per sample — e.g. one observation,
+# 50 observations, or the full trajectory.
+
+seed: 0
+exp_name: mvae_sim_masked_8
+output_dir: runs
+
+data:
+  variant: sim
+  data_root: ./data/8
+  seq_len: 200
+  batch_size: 16
+  paux: 0.15
+  val_split: 0.20
+  num_workers: 0
+  mask_prob: 0.925            # 30% of valid timesteps hidden from encoder per batch
+
+model:
+  latent_dim: 32
+  action_dim: 8             # Joint 1..7 + Position X + Position Y
+
+  task_modality: vector
+  task_image_channels: 1
+  task_image_hw: [42, 42]
+  cnn_hidden: 256
+
+  d_model: 32
+  num_layers: 6
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+
+  beta: 1.0
+  llik_scaling: auto
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+
+trainer:
+  accelerator: auto
+  devices: 1
+  max_epochs: 500
+  precision: 32-true
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

@@ -26,7 +26,7 @@ if mode not in ["perfect", "noisy"]:
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/", "2/", "3/", "4/", "5/"]
+folders = ["6/", "7/", "8/"]
 subfolder = "run1/"
 
 errors = []

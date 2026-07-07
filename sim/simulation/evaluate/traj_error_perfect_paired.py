@@ -10,21 +10,26 @@ from sim.simulation.utils import *
 from sim.model import model_perfect_paired as dual_enc_dec_cnmp
 from sim.model import model_predict
 
+import pandas as pd
+
 # Data directory relative to this file
 DATA_DIR = Path(__file__).parent.parent / "data"
-MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "save"
+MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "runs_best"
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/"]#, "2/", "3/", "4/", "5/"]
-subfolders = ["run1"]#, "run1", "run1", "run2", "run2"]
+# iterate runs dir and append the dirs to a run_folders list
+# 
+run_folders = sorted([dir.name for dir in MODEL_DIR.iterdir() if dir.is_dir()])
+#run_folders = ["1_run1_1779354958"]#, "2/", "3/", "4/", "5/"]
 errors = []
 
-for j in range(len(folders)):
+for j in range(len(run_folders)):
 
-    folder = folders[j]
-    subfolder = subfolders[j]
+    #folder = data_folders[j]
+    run_folder = run_folders[j]
+    folder = run_folder.split("_")[0] + "/"
 
     errors.append([])
 
@@ -40,6 +45,9 @@ for j in range(len(folders)):
     C1_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired/context_perfect_paired_data.npy"), dtype=torch.float32)[:80, [0]]
     C1_Extra = torch.tensor(np.load(DATA_DIR / (folder + "context_extra_data.npy")), dtype=torch.float32)[:, [0]]
     C1 = torch.cat((C1_Paired, C1_Extra), dim=0)
+
+    Y1_Test = np.load(DATA_DIR / (folder + "forward_test_data.npy"))
+    Y1_Test = torch.tensor(Y1_Test, dtype=torch.float32)
 
     Y2_Test = np.load(DATA_DIR / (folder + "inverse_test_data.npy"))
 
@@ -73,11 +81,14 @@ for j in range(len(folders)):
             orientation = high_level_test_context_data[i, 3:6]
             size = high_level_test_context_data[i, :3]
 
-            #if abs(y_position) < 0.05:
+            #if abs(y_position) > 0.08: 
+            #    continue
             #    y_position = 0.07 if y_position >= 0 else -0.07
             
             #print(f"Object {i+1}: unnormalized y={y_position}")
 
+            print(y_position)
+            
             objects = [
                 {'name': 'obj',
                 'type': object_type,
@@ -90,8 +101,14 @@ for j in range(len(folders)):
             ]
 
             time_len=200
-            model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
-            model.load_state_dict(torch.load(MODEL_DIR / (folder + subfolder + '/perfect_paired.pth'), weights_only=True))
+            if folder == "3/":
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1, activation=torch.nn.ReLU())
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/final_ema.pth'), weights_only=True))
+            else:
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/perfect_paired.pth'), weights_only=True))
+
+
             model.eval()
 
             context_data = torch.zeros((1, 75 + 1), dtype=torch.float32)
@@ -103,7 +120,9 @@ for j in range(len(folders)):
             #print("--------------------------")
 
             condition_points = []
-            condition_points.append([0.0, Y1[0, 0, :]]) 
+            T = torch.linspace(0, 1, steps=time_len).unsqueeze(1)  # Shape: (time_len, 1)
+            for t in [0]:  # Initial, middle, and final time steps
+                condition_points.append([T[t].item(), Y1_Test[i, t, :]])
 
             x_position = XFORW if forward else XINV
             objects[0]['pos'] = [x_position, y_position, 1.0]
@@ -135,7 +154,7 @@ for j in range(len(folders)):
                                                         normalization_values['traj'][k]['min'])
                 
             ground_truth_index = i
-            ground_truth = Y2_Test[ground_truth_index, :, :7]
+            ground_truth = Y2_Test[ground_truth_index, :, :]
 
             ground_truth = ground_truth / np.pi
             ground_truth *= 180
@@ -144,47 +163,52 @@ for j in range(len(folders)):
             unnormalized_traj *= 180
 
             # mse
-            mse_value = np.mean((ground_truth[:, :7] - unnormalized_traj[:, :7]) ** 2) ** 0.5
+            mse_value = np.mean((ground_truth[:, :] - unnormalized_traj[:, :]) ** 2) ** 0.5
             errors[-1][-1].append(mse_value)
 
+
+
+errors = np.array(errors) # 5, 3, 10
+
+errors = errors.reshape(len(run_folders), -1)
+errors_mean = errors.mean(axis=1) # 5, 3, 10 -> 5
+errors_std = errors.std(axis=1)
+
+for j in range(len(run_folders)):
+    run_folder = run_folders[j]
+
+    print(f"Run: {run_folder}, Mean Trajectory Error: {errors_mean[j]:.6f}")#, Std Trajectory Error: {errors_std[j]:.6f}, maximum Trajectory Error: {errors[j].max():.6f}, minimum Trajectory Error: {errors[j].min():.6f}")
+
+print(f"Overall Mean Trajectory Error: {errors_mean.mean():.6f}")
+      
+"""
 errors = np.array(errors)
+errors_mean = errors.mean(axis=(1,2))
 
-import pandas as pd
+results_dict = []
+for j in range(len(run_folders)):
+    run_folder = run_folders[j]
+    folder = run_folder.split("_")[0] + "/"
+    results_dict.append({
+        "data_dir": run_folder.split("_")[0],
+        "run_folder": run_folder,
+        "error_mean": errors_mean[j],
+    })
 
-# --- Option 1: A simple, flat table format ---
-
-# Reshape the 3D array into a 2D array
-# This will result in 5 rows (one for each model) and 30 columns (3 modalities x 10 cases)
-reshaped_data = errors.reshape(len(folders), 30)
-
-# Create a pandas DataFrame for better labeling
-# Create column headers to identify each modality and case
-modalities = ['Modality A', 'Modality B', 'Modality C']
-cases = [f'Case {i+1}' for i in range(10)]
-columns = [f'{mod} - {case}' for mod in modalities for case in cases]
-
-# Create row headers (index) to identify each model
-index = [f'Model {i+1}' for i in range(len(folders))]
-
-df = pd.DataFrame(reshaped_data, index=index, columns=columns)
-
-# --- Save to a CSV file (Recommended Method) ---
-# This file can be directly opened with Excel
-save_path = RESULTS_DIR / "csv/object_errors_noisy_paired.csv"
-df.to_csv(save_path)
-
-print("-" * 30)
-
-# --- Create a copy-pastable format (Tab-separated) ---
-# This is useful for direct copy-pasting
-copy_paste_format = df.to_csv(sep='\t')
-
-print("Copy the following text and paste it directly into Excel:")
-print("-" * 30)
-print(copy_paste_format)
-     
-
-                    
-            
+results_dict = sorted(results_dict, key=lambda x: (x["data_dir"], x["error_mean"]))
+for result in results_dict:
+    print(f"Run: {result['run_folder']}, Mean Trajectory Error: {result['error_mean']:.4f}") 
 
 
+
+errors = np.array(errors) # 5, 3, 10
+errors_avg = np.array(errors) # 5, 3, 10
+errors_avg = errors_avg.reshape(len(run_folders), -1)
+errors_avg = errors_avg.mean(axis=0, keepdims=True) # 1, 30
+# write errors to a csv
+columns = [f"Case {i+1}" for i in range(30)]
+
+df = pd.DataFrame(errors.reshape(1, -1), columns=columns)
+save_path = RESULTS_DIR / "csv/ours_traj_errors.csv"
+df.to_csv(save_path, index=False)
+"""

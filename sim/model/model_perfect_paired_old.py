@@ -13,10 +13,16 @@ class DualEncoderDecoder(nn.Module):
         self.learned_param_dim = 64
 
         self.mlp = nn.Sequential(
+            #nn.Dropout(p=dropout_p[0]),
             nn.Linear(d_param-1, 64), nn.LayerNorm(64), nn.ReLU(), 
-            nn.Linear(64, self.learned_param_dim)
+            #nn.Dropout(p=dropout_p[1]),
+            nn.Linear(64, self.learned_param_dim) #, nn.LayerNorm(64), nn.ReLU(),
+            #nn.Linear(64, 64)
+            #nn.Linear(64, 32)
         )
 
+        # --- Encoders with BatchNorm and Dropout ---
+        # Linear -> BatchNorm -> Activation -> Dropout
         self.encoder1 = nn.Sequential(
             nn.Linear(d_x + d_y1, 64), nn.LayerNorm(64), nn.ReLU(),
             nn.Linear(64, 64), nn.LayerNorm(64), nn.ReLU(),
@@ -30,6 +36,8 @@ class DualEncoderDecoder(nn.Module):
             nn.Linear(64, 128), nn.LayerNorm(128), nn.ReLU(),
             nn.Linear(128, 256)
         )
+
+        # --- Decoders with BatchNorm and Dropout ---
         self.decoder1 = nn.Sequential(
             nn.Linear(d_x + 256 + (self.learned_param_dim+1), 512), nn.LayerNorm(512), nn.ReLU(), 
             nn.Linear(512, 256), nn.LayerNorm(256), nn.ReLU(),
@@ -114,9 +122,10 @@ def get_training_sample(extra_pass, validation_indices, valid_inverses, demo_dat
     
     traj_multinom = torch.ones(d_N) # multinomial distribution for trajectories
 
-    #for i in range(d_N):
-    #    if i in validation_indices:
-    #        traj_multinom[i] = 0
+    for i in range(d_N):
+        if i in validation_indices:
+            traj_multinom[i] = 0
+
 
     if not extra_pass:
         for i in range(len(traj_multinom)):
@@ -165,9 +174,9 @@ def get_training_sample(extra_pass, validation_indices, valid_inverses, demo_dat
         
     return observations, params, [mask_forward, mask_inverse], target_X, target_Y1, target_Y2, extra_pass
     
-def loss(output, target_f, target_i, d_y1, d_y2, d_param, L_F, L_I, extra_pass):
+def loss(output, target_f, target_i, d_y1, d_y2, extra_pass):
 
-    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, d_param, extra_pass) # scalar
+    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, extra_pass) # scalar
  
     lambda1 = 1.0
 

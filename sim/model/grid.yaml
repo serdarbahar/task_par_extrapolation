@@ -1,0 +1,62 @@
+# Grid search specification for train_perfect_paired.
+#
+# How it works:
+#   - `baseline` holds default values for every knob.
+#   - `grid` lists values to try per axis. The script enumerates the full
+#     Cartesian product. Axes you do NOT want to search should be omitted from
+#     `grid` (the baseline value is used) OR given a single-element list.
+#   - Total run count = product of list lengths in `grid`.
+#     With 9 axes at 2 values each you get 512 runs, so prune aggressively.
+#   - `run.id_start` is the first run_id assigned; subsequent configs get
+#     id_start+1, id_start+2, ... Pick a value that won't collide with existing
+#     save/ directories (your current code uses run_id=1).
+#
+# Each run writes:
+#   save/{folder}run{run_id}/config.yaml           (resolved config snapshot)
+#   save/{folder}run{run_id}/perfect_paired.pth    (best-val checkpoint)
+#   logs/{folder}run{run_id}/perfect_train_log.txt (per-run stdout)
+#   one row in logs/grid_search_manifest.csv
+
+baseline:
+  folder: "1/"
+
+  # Sampling
+  obs_max: 10
+  paux: 0.20
+
+  # Architecture
+  learned_param_dim: 64
+  param_mlp_depth: 2
+  param_mlp_width: 64
+  encoder_depth: 4
+  encoder_width: 256
+  decoder_depth: 6
+  decoder_width: 512
+
+  # Optimization
+  epochs: 80000
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-2
+
+  # Misc
+  unpaired_traj: true
+  seed: null            # set to an int for reproducibility per run
+
+# Edit the lists below to define the search. Single-element lists = axis fixed
+# at that value (still enumerated, but produces no extra combinations).
+grid:
+  obs_max: [10]                # e.g. [5, 10, 15]
+  paux: [0.20]                 # e.g. [0.10, 0.20, 0.30]
+  learned_param_dim: [64]      # e.g. [32, 64, 128]
+  param_mlp_depth: [2]         # e.g. [2, 3]
+  param_mlp_width: [64]        # e.g. [64, 128]
+  encoder_depth: [4]           # e.g. [3, 4, 5]
+  encoder_width: [256]         # e.g. [128, 256, 512]
+  decoder_depth: [6]           # e.g. [4, 6, 8]
+  decoder_width: [512]         # e.g. [256, 512, 1024]
+  epochs: [80000]              # e.g. [30000, 80000] for screening + full
+
+run:
+  id_start: 100                # first run_id; bump this when starting a new sweep
+  skip_if_done: true           # skip configs whose checkpoint file already exists
+  manifest_path: "logs/grid_search_manifest.csv"

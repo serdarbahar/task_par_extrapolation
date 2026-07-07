@@ -1,0 +1,53 @@
+# Default config for the MVAE baseline.
+#
+# Capacity ≈ 990K trainable parameters with these settings (latent_dim=32,
+# d_model=32, num_layers=6, ff_size=512). This matches your method's ~940K
+# parameter budget within a few percent.
+#
+# Override anything from the CLI:
+#     python train.py --config configs/default.yaml data.data_root=/abs/path optim.lr=1e-4
+
+seed: 0
+exp_name: mvae_sim_8
+output_dir: ./runs
+
+# --- data ------------------------------------------------------------------
+data:
+  # IMPORTANT: point this at your LeRobot dataset root (the directory containing
+  # data/chunk-000/file-000.parquet) or a single .parquet file.
+  data_root: ./data/8
+  seq_len: 200         # target trajectory length after uniform sub-sampling
+  batch_size: 16
+  paux: 0.15          # P(auxiliary batch) per training step
+  val_split: 0.10      # fraction of paired pairs reserved for validation
+  num_workers: 10       # data is fully in memory; workers add overhead
+
+# --- model ----------------------------------------------------------------
+model:
+  latent_dim: 32
+  action_dim: 8        # 7 joints + gripper
+  task_dim: 76         # Position (1) + Reduced_Image (75)
+  d_model: 32
+  num_layers: 6
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+  fnn_hidden: 128
+  beta: 1.0
+  llik_scaling: auto    # auto = min_feat_dim / feat_dim per modality
+
+# --- optimisation ---------------------------------------------------------
+optim:
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+
+# --- trainer --------------------------------------------------------------
+trainer:
+  accelerator: mps      # set to "cpu" if no GPU available
+  devices: 1
+  max_epochs: 500
+  
+  precision: 32         # "bf16-mixed" / "16-mixed" if you have an Ampere+ GPU
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

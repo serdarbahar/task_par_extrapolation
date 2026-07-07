@@ -1,0 +1,137 @@
+{
+  "3_1_i": {
+    "episode_idx": 18,
+    "kind": "auxiliary",
+    "rmse": 6.977857177643462
+  },
+  "3_2_i": {
+    "episode_idx": 19,
+    "kind": "auxiliary",
+    "rmse": 8.501615979861782
+  },
+  "3_3_i": {
+    "episode_idx": 20,
+    "kind": "auxiliary",
+    "rmse": 6.5393372983626294
+  },
+  "3_4_i": {
+    "episode_idx": 21,
+    "kind": "auxiliary",
+    "rmse": 5.694473704187108
+  },
+  "3_5_i": {
+    "episode_idx": 22,
+    "kind": "auxiliary",
+    "rmse": 10.251768871897271
+  },
+  "3_6_i": {
+    "episode_idx": 23,
+    "kind": "auxiliary",
+    "rmse": 4.943499390260903
+  },
+  "3_7_i": {
+    "episode_idx": 24,
+    "kind": "auxiliary",
+    "rmse": 11.494950358501518
+  },
+  "3_8_i": {
+    "episode_idx": 25,
+    "kind": "auxiliary",
+    "rmse": 11.82369019905173
+  },
+  "3_9_i": {
+    "episode_idx": 26,
+    "kind": "auxiliary",
+    "rmse": 8.919880541124261
+  },
+  "4_1_i": {
+    "episode_idx": 27,
+    "kind": "auxiliary",
+    "rmse": 9.102112447030766
+  },
+  "4_2_i": {
+    "episode_idx": 28,
+    "kind": "auxiliary",
+    "rmse": 6.82115977880225
+  },
+  "4_3_i": {
+    "episode_idx": 29,
+    "kind": "auxiliary",
+    "rmse": 8.52273711458174
+  },
+  "4_4_i": {
+    "episode_idx": 30,
+    "kind": "auxiliary",
+    "rmse": 10.329263897311153
+  },
+  "4_5_i": {
+    "episode_idx": 31,
+    "kind": "auxiliary",
+    "rmse": 6.846926999718125
+  },
+  "4_6_i": {
+    "episode_idx": 32,
+    "kind": "auxiliary",
+    "rmse": 10.326886042658849
+  },
+  "4_7_i": {
+    "episode_idx": 33,
+    "kind": "auxiliary",
+    "rmse": 8.130950157768929
+  },
+  "4_8_i": {
+    "episode_idx": 34,
+    "kind": "auxiliary",
+    "rmse": 15.047979725877411
+  },
+  "4_9_i": {
+    "episode_idx": 35,
+    "kind": "auxiliary",
+    "rmse": 12.430717556006215
+  },
+  "6_1_i": {
+    "episode_idx": 45,
+    "kind": "auxiliary",
+    "rmse": 9.387765500521088
+  },
+  "6_2_i": {
+    "episode_idx": 46,
+    "kind": "auxiliary",
+    "rmse": 10.346364587223315
+  },
+  "6_3_i": {
+    "episode_idx": 47,
+    "kind": "auxiliary",
+    "rmse": 9.097609330439905
+  },
+  "6_4_i": {
+    "episode_idx": 48,
+    "kind": "auxiliary",
+    "rmse": 8.333231343502987
+  },
+  "6_5_i": {
+    "episode_idx": 49,
+    "kind": "auxiliary",
+    "rmse": 11.860600229687263
+  },
+  "6_6_i": {
+    "episode_idx": 50,
+    "kind": "auxiliary",
+    "rmse": 13.435615040403889
+  },
+  "6_7_i": {
+    "episode_idx": 51,
+    "kind": "auxiliary",
+    "rmse": 13.941746557457295
+  },
+  "6_8_i": {
+    "episode_idx": 52,
+    "kind": "auxiliary",
+    "rmse": 12.374061535763543
+  },
+  "6_9_i": {
+    "episode_idx": 53,
+    "kind": "auxiliary",
+    "rmse": 8.356168854844604
+  }
+}

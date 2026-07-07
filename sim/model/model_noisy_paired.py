@@ -1,9 +1,6 @@
 import torch
 import torch.nn as nn
 from . import loss_utils
-import torchvision.transforms as T
-from torchvision.transforms import functional as F
-
 
 class DualEncoderDecoder(nn.Module):
     def __init__(self, d_x, d_y1, d_y2, d_param, dropout_p=[0.05, 0.1]):
@@ -183,7 +180,7 @@ def loss(output, target_f, target_i, d_y1, d_y2, d_param, L_F, L_I, extra_pass):
     #mse_of_pairs = loss_utils.compute_mse_of_pairs(L_F, L_I, extra_pass) # scalar
     #distance_trajwise = loss_utils.compute_distance_trajwise(L_F, L_I, extra_pass) #scalar
     
-    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, d_param, extra_pass) # scalar
+    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, extra_pass) # scalar
  
     lambda1, lambda2, lambda3 = 1, 0, 0
 

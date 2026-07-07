@@ -1,0 +1,33 @@
+seed: 0
+exp_name: mvae_sim_0.4_32_6_32
+output_dir: ./runs
+data:
+  data_root: ./data/1
+  seq_len: 200
+  batch_size: 16
+  paux: 0.2
+  val_split: 0.1
+  num_workers: 10
+model:
+  latent_dim: 32
+  action_dim: 8
+  task_dim: 76
+  d_model: 32
+  num_layers: 4
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+  fnn_hidden: 128
+  beta: 1.0
+  llik_scaling: auto
+optim:
+  lr: 0.0005
+  weight_decay: 0.001
+trainer:
+  accelerator: mps
+  devices: 1
+  max_epochs: 100
+  precision: 32
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

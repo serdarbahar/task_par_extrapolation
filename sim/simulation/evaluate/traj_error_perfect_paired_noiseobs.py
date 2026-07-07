@@ -17,8 +17,8 @@ RESULTS_DIR = Path(__file__).parent.parent / "results"
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/"]
-subfolders = ["run2"]
+folders = ["1/", "2/", "3/"]
+subfolders = ["run1"]
 errors = []
 
 for j in range(len(folders)):

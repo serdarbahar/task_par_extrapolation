@@ -1,0 +1,40 @@
+# Single-run config. wandb.init() auto-loads a file named exactly
+# "config-defaults.yaml" from the working directory, so just run:
+#     python train.py
+# Every value below is fixed (no sweep, no distributions).
+
+# ---------- dataset composition ----------
+# Run-length spec over the 54 demos. kinds: pair / forward / none. Sum = 54.
+
+dataset_config:
+  value: "18*pair,1*forward,8*none, 1*forward, 8*none, 9*pair, 1*forward, 8*none"
+
+# ---------- optimizer ----------
+learning_rate:
+  value: 0.0003
+weight_decay:
+  value: 0.000001
+
+# ---------- encoder / decoder (width x depth) ----------
+encoder_width:
+  value: 256
+encoder_depth:
+  value: 3
+decoder_width:
+  value: 256
+decoder_depth:
+  value: 3
+
+# ---------- conv stack ----------
+conv_dims:
+  value: "8,16,32"
+
+# ---------- dropout (dropout_p = [dropout_0, dropout_1]) ----------
+dropout_0:
+  value: 0.3
+dropout_1:
+  value: 0.2
+
+# ---------- task-parameter embedding dim ----------
+learned_param_dim:
+  value: 64

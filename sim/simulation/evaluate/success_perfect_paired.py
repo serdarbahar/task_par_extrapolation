@@ -13,19 +13,24 @@ from sim.model import model_predict
 
 # Data directory relative to this file
 DATA_DIR = Path(__file__).parent.parent / "data"
-MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "save"
+MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "runs_best"
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/"]
-subfolders = ["run1/"]
+np.random.seed(42)
 
-for j in range(len(folders)):
+run_folders = sorted([dir.name for dir in MODEL_DIR.iterdir() if dir.is_dir()])
 
-    folder = folders[j]
-    subfolder = subfolders[j]
+for run_folder in run_folders:
+
+    folder = run_folder.split("_")[0] + "/"
+
+    if folder not in ["6/", "7/", "8/"]: 
+        continue
+
+
     Y1_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired" / "forward_perfect_paired_data.npy"), dtype=torch.float32)
     Y2_Paired = torch.tensor(np.load(DATA_DIR / "perfect_paired" / "inverse_perfect_paired_data.npy"), dtype=torch.float32)
 
@@ -54,15 +59,12 @@ for j in range(len(folders)):
         }
 
     forward = False
-    modalities = [2]  # sphere, box, cylinder
+    modalities = [0,1,2]  # sphere, box, cylinder
     for modality in modalities:
         indices = [i for i in range(0, 10)] if modality == 0 else ([i for i in range(10, 20)] if modality == 1 else [i for i in range(20, 30)])
         object_type = 'sphere' if modality == 0 else 'box'
 
         for i in indices:
-
-            if i != 21:
-                continue
 
             #if i not in [indices[0], indices[-1]]:
             #    continue
@@ -77,7 +79,6 @@ for j in range(len(folders)):
             
             #print(f"Object {i+1}: unnormalized y={y_position}")
 
-            y_position = -0.12
             objects = [
                 {'name': 'obj',
                 'type': object_type,
@@ -90,9 +91,14 @@ for j in range(len(folders)):
             ]
 
             time_len=200
-            model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
-            model.load_state_dict(torch.load(MODEL_DIR / folder / subfolder / 'perfect_paired.pth', weights_only=True))
+            if folder == "3/":
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1, activation=torch.nn.ReLU())
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/final_ema.pth'), weights_only=True))
+            else:
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/perfect_paired.pth'), weights_only=True))
             model.eval()
+
 
             context_data = torch.zeros((1, 75 + 1), dtype=torch.float32)
             context_data[0, 0] = (y_position - normalization_values['context'][0]['min']) / \

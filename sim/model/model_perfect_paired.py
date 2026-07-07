@@ -3,50 +3,59 @@ import torch.nn as nn
 from . import loss_utils
 
 class DualEncoderDecoder(nn.Module):
-    def __init__(self, d_x, d_y1, d_y2, d_param, dropout_p=[0.05, 0.1]):
+    def __init__(self, d_x, d_y1, d_y2, d_param,
+                 encoder_hidden_dims=[64, 64, 128, 256],
+                 decoder_hidden_dims=[512, 256, 256, 128, 128],
+                 learned_param_dim=64,
+                 task_mlp_num_layers=2,
+                 activation: nn.Module = nn.GELU()):
         super(DualEncoderDecoder, self).__init__()
 
         self.d_x = d_x
         self.d_y1 = d_y1
         self.d_y2 = d_y2
         self.param_dim = d_param
-        self.learned_param_dim = 64
 
-        self.mlp = nn.Sequential(
-            nn.Linear(d_param-1, 64), nn.LayerNorm(64), nn.ReLU(), 
-            nn.Linear(64, self.learned_param_dim)
-        )
+        self.activation = activation
 
-        self.encoder1 = nn.Sequential(
-            nn.Linear(d_x + d_y1, 64), nn.LayerNorm(64), nn.ReLU(),
-            nn.Linear(64, 64), nn.LayerNorm(64), nn.ReLU(),
-            nn.Linear(64, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, 256)
-        )
+        self.encoder_hidden_dims = encoder_hidden_dims 
+        self.decoder_hidden_dims = decoder_hidden_dims
+        self.learned_param_dim = learned_param_dim
+        self.task_mlp_num_layers = task_mlp_num_layers
 
-        self.encoder2 = nn.Sequential(
-            nn.Linear(d_x + d_y2, 64), nn.LayerNorm(64), nn.ReLU(),
-            nn.Linear(64, 64), nn.LayerNorm(64), nn.ReLU(),
-            nn.Linear(64, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, 256)
-        )
-        self.decoder1 = nn.Sequential(
-            nn.Linear(d_x + 256 + (self.learned_param_dim+1), 512), nn.LayerNorm(512), nn.ReLU(), 
-            nn.Linear(512, 256), nn.LayerNorm(256), nn.ReLU(),
-            nn.Linear(256, 256), nn.LayerNorm(256), nn.ReLU(),
-            nn.Linear(256, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, (d_y1)*2)
-        )
+        self.mlp = nn.Sequential()
+        for i in range(self.task_mlp_num_layers-1):
+            in_dim = d_param-1 if i == 0 else self.learned_param_dim
+            self.mlp.add_module(f'linear_{i}', nn.Linear(in_dim, self.learned_param_dim))
+            self.mlp.add_module(f'layernorm_{i}', nn.LayerNorm(self.learned_param_dim))
+            self.mlp.add_module(f'relu_{i}', self.activation)
+        self.mlp.add_module(f'linear_{self.task_mlp_num_layers-1}', nn.Linear(self.learned_param_dim, self.learned_param_dim))
 
-        self.decoder2 = nn.Sequential(
-            nn.Linear(d_x + 256 + (self.learned_param_dim+1), 512), nn.LayerNorm(512), nn.ReLU(), 
-            nn.Linear(512, 256), nn.LayerNorm(256), nn.ReLU(),
-            nn.Linear(256, 256), nn.LayerNorm(256), nn.ReLU(),
-            nn.Linear(256, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, 128), nn.LayerNorm(128), nn.ReLU(),
-            nn.Linear(128, (d_y2)*2)
-        )
+        self.encoder1 = nn.Sequential()
+        self.encoder2 = nn.Sequential()
+        for i in range(len(self.encoder_hidden_dims)):
+            in_dim1 = d_x + d_y1 if i == 0 else self.encoder_hidden_dims[i-1]
+            in_dim2 = d_x + d_y2 if i == 0 else self.encoder_hidden_dims[i-1]
+            self.encoder1.add_module(f'linear_{i}', nn.Linear(in_dim1, self.encoder_hidden_dims[i]))
+            self.encoder1.add_module(f'layernorm_{i}', nn.LayerNorm(self.encoder_hidden_dims[i]))
+            self.encoder1.add_module(f'relu_{i}', self.activation)
+            self.encoder2.add_module(f'linear_{i}', nn.Linear(in_dim2, self.encoder_hidden_dims[i]))
+            self.encoder2.add_module(f'layernorm_{i}', nn.LayerNorm(self.encoder_hidden_dims[i]))
+            self.encoder2.add_module(f'relu_{i}', self.activation)
+
+        self.decoder1 = nn.Sequential()
+        self.decoder2 = nn.Sequential()
+
+        for i in range(len(self.decoder_hidden_dims) - 1):
+            in_dim = d_x + self.encoder_hidden_dims[-1] + (self.learned_param_dim+1) if i == 0 else self.decoder_hidden_dims[i-1]
+            self.decoder1.add_module(f'linear_{i}', nn.Linear(in_dim, self.decoder_hidden_dims[i]))
+            self.decoder1.add_module(f'layernorm_{i}', nn.LayerNorm(self.decoder_hidden_dims[i]))
+            self.decoder1.add_module(f'relu_{i}', self.activation)
+            self.decoder2.add_module(f'linear_{i}', nn.Linear(in_dim, self.decoder_hidden_dims[i]))
+            self.decoder2.add_module(f'layernorm_{i}', nn.LayerNorm(self.decoder_hidden_dims[i]))
+            self.decoder2.add_module(f'relu_{i}', self.activation)
+        self.decoder1.add_module(f'linear_{len(self.decoder_hidden_dims)-1}', nn.Linear(self.decoder_hidden_dims[-2], (d_y1)*2))
+        self.decoder2.add_module(f'linear_{len(self.decoder_hidden_dims)-1}', nn.Linear(self.decoder_hidden_dims[-2], (d_y2)*2))
 
     def forward(self, obs, params, mask, x_tar, extra_pass, p=0):
         # obs: (batch_size, max_obs_num, 2*d_x + d_y1 + d_y2) 
@@ -114,9 +123,10 @@ def get_training_sample(extra_pass, validation_indices, valid_inverses, demo_dat
     
     traj_multinom = torch.ones(d_N) # multinomial distribution for trajectories
 
-    #for i in range(d_N):
-    #    if i in validation_indices:
-    #        traj_multinom[i] = 0
+    for i in range(d_N):
+        if i in validation_indices:
+            traj_multinom[i] = 0
+
 
     if not extra_pass:
         for i in range(len(traj_multinom)):
@@ -165,9 +175,9 @@ def get_training_sample(extra_pass, validation_indices, valid_inverses, demo_dat
         
     return observations, params, [mask_forward, mask_inverse], target_X, target_Y1, target_Y2, extra_pass
     
-def loss(output, target_f, target_i, d_y1, d_y2, d_param, L_F, L_I, extra_pass):
+def loss(output, target_f, target_i, d_y1, d_y2, extra_pass):
 
-    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, d_param, extra_pass) # scalar
+    log_prob = loss_utils.log_prob_loss(output, target_f, target_i, d_y1, d_y2, extra_pass) # scalar
  
     lambda1 = 1.0
 

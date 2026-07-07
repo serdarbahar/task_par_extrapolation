@@ -1,0 +1,61 @@
+# Config for the xArm7 real-robot LeRobot dataset, v1 schema.
+#
+# Compared to real_20_1.yaml:
+#   * Action is 7-dim now (Joint 1..7 only; positions moved out of action).
+#   * Env state is 1769-dim (Mode + Fwd X/Y + Inv X/Y + 1764 image dims).
+#   * ψ is the concat (positions ‖ flat_image) of size 1768, fused by a single
+#     CNN+FC task encoder/decoder ("image_with_positions" modality).
+#
+# Layout it expects on disk:
+#   <data_root>/train/chunk-*/file-*.parquet   -- 84 train episodes (40 fwd-paired, 40 inv-paired, 2 aux-fwd, 2 aux-inv [SKIPPED])
+#   <data_root>/test/chunk-*/file-*.parquet    -- 40 test episodes  (20 fwd-paired, 20 inv-paired)
+#
+# Run:
+#   python train.py --config configs/real_20_1_v1.yaml data.data_root=/abs/path/to/lerobot_real_v1
+#   python test.py  --config configs/real_20_1_v1.yaml
+
+seed: 0
+exp_name: mvae_real_glass_extra6_1
+output_dir: runs
+
+data:
+  variant: real_glass_extra1
+  data_root: ./data_real_glass/extra6_1/
+  seq_len: 200              # full episode length; no sub-sampling for this dataset
+  batch_size: 16
+  paux: 0.15                # auxiliary-pass probability in the train mixture
+  val_split: 0.20
+  num_workers: 0
+
+model:
+  latent_dim: 32
+  action_dim: 7             # Joint 1..7
+
+  task_modality: image_with_positions
+  task_image_channels: 1
+  task_image_hw: [40, 40]
+  task_n_positions: 1       # Fwd X, Fwd Y, Inv X, Inv Y
+  cnn_hidden: 64
+
+  # Trajectory transformer config (forward + inverse share these hyperparams).
+  d_model: 32
+  num_layers: 4
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+
+  beta: 1.0
+  llik_scaling: auto        # balance recon scales across modalities
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+
+trainer:
+  accelerator: auto
+  devices: 1
+  max_epochs: 100
+  precision: 32-true
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

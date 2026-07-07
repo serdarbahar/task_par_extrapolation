@@ -1,0 +1,56 @@
+# Config for the xArm7 real-robot LeRobot dataset, v1 schema, 20_10 split.
+# See real_20_1_v1.yaml for the schema notes. Differs only in n_aux_fwd (20 vs 2)
+# and a matching expected-episode count handled in lerobot_data.py.
+#
+# Layout it expects on disk:
+#   <data_root>/train/chunk-*/file-*.parquet   -- 120 train episodes (40 fwd-paired, 40 inv-paired, 20 aux-fwd, 20 aux-inv [SKIPPED])
+#   <data_root>/test/chunk-*/file-*.parquet    -- 40  test episodes  (20 fwd-paired, 20 inv-paired)
+#
+# Run:
+#   python train.py --config configs/real_20_10_v1.yaml data.data_root=/abs/path/to/lerobot_real_v1_20_10
+#   python test.py  --config configs/real_20_10_v1.yaml
+
+seed: 0
+exp_name: mvae_real_20_10
+output_dir: runs
+
+data:
+  variant: real_20_10
+  data_root: ./data_real/20_10/
+  seq_len: 200
+  batch_size: 16
+  paux: 0.15
+  val_split: 0.20
+  num_workers: 0
+
+model:
+  latent_dim: 32
+  action_dim: 7
+
+  task_modality: image_with_positions
+  task_image_channels: 1
+  task_image_hw: [42, 42]
+  task_n_positions: 4
+  cnn_hidden: 128
+
+  d_model: 32
+  num_layers: 6
+  num_heads: 2
+  ff_size: 512
+  dropout: 0.1
+
+  beta: 1.0
+  llik_scaling: auto
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+
+trainer:
+  accelerator: auto
+  devices: 1
+  max_epochs: 100
+  precision: 32-true
+  gradient_clip_val: 1.0
+  log_every_n_steps: -1
+  check_val_every_n_epoch: 1

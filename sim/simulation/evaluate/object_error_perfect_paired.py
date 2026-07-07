@@ -11,23 +11,24 @@ from sim.simulation.utils import *
 from sim.model import model_perfect_paired as dual_enc_dec_cnmp
 from sim.model import model_predict
 
+import pandas as pd
+
 # Data directory relative to this file
 DATA_DIR = Path(__file__).parent.parent / "data"
-MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "save"
+MODEL_DIR = Path(__file__).parent.parent.parent / "model" / "runs_best"
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 
 XFORW, XINV = 0.50, 0.60
 object_type = 'cylinder'
 
-folders = ["1/", "2/", "3/", "4/", "5/"]
-subfolders = ["run2", "run1", "run1", "run2", "run2"]
+run_folders = sorted([dir.name for dir in MODEL_DIR.iterdir() if dir.is_dir()])
 errors = []
-for j in range(len(folders)):
+for j in range(len(run_folders)):
 
-    print(f"Processing folder: {folders[j]}, subfolder: {subfolders[j]}")
+    print(f"Processing folder: {run_folders[j]}")
 
-    folder = folders[j]
-    subfolder = subfolders[j]
+    run_folder = run_folders[j]
+    folder = run_folder.split("_")[0] + "/"
 
     errors.append([])
 
@@ -85,8 +86,12 @@ for j in range(len(folders)):
             ]
 
             time_len=200
-            model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
-            model.load_state_dict(torch.load(MODEL_DIR / folder / subfolder / 'perfect_paired.pth', weights_only=True))
+            if folder == "3/":
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1, activation=torch.nn.ReLU())
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/final_ema.pth'), weights_only=True))
+            else:
+                model = dual_enc_dec_cnmp.DualEncoderDecoder(d_x=1, d_y1=8, d_y2=8, d_param=75+1)
+                model.load_state_dict(torch.load(MODEL_DIR / (run_folder + '/perfect_paired.pth'), weights_only=True))
             model.eval()
 
             context_data = torch.zeros((1, 75 + 1), dtype=torch.float32)
@@ -176,34 +181,18 @@ for j in range(len(folders)):
             env.reset()
 
 errors = np.array(errors)
+print(errors.shape)
+print(errors.mean())
 
-import pandas as pd
+# Reshape (n_models, 3, 10) -> (n_models, 30)
+reshaped_data = errors.reshape(len(run_folders), 30)
 
-# --- Option 1: A simple, flat table format ---
-
-# Reshape the 3D array into a 2D array
-# This will result in 5 rows (one for each model) and 30 columns (3 modalities x 10 cases)
-reshaped_data = errors.reshape(len(folders), 30)
-
-# Create a pandas DataFrame for better labeling
-# Create column headers to identify each modality and case
-modalities = ['Modality A', 'Modality B', 'Modality C']
+modality_names = ['Modality A', 'Modality B', 'Modality C']
 cases = [f'Case {i+1}' for i in range(10)]
-columns = [f'{mod} - {case}' for mod in modalities for case in cases]
-
-# Create row headers (index) to identify each model
-index = [f'Model {i+1}' for i in range(len(folders))]
+columns = [f'{mod} - {case}' for mod in modality_names for case in cases]
+index = [f'Model {i+1}' for i in range(len(run_folders))]
 
 df = pd.DataFrame(reshaped_data, index=index, columns=columns)
 
-# --- Save to a CSV file (Recommended Method) ---
-# This file can be directly opened with Excel
-save_path = os.path.join(RESULTS_DIR, 'csv', 'object_errors_perfect_paired.csv')
+save_path = os.path.join(RESULTS_DIR, 'csv', 'ours_pp_object_errors.csv')
 df.to_csv(save_path)
-
-# --- Create a copy-pastable format (Tab-separated) ---
-# This is useful for direct copy-pasting
-copy_paste_format = df.to_csv(sep='\t')
-
-print("-" * 30)
-print(copy_paste_format)
