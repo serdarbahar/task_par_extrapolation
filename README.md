@@ -5,7 +5,7 @@ This repository includes the source code for the paper "Task Parameter Extrapola
 We propose a novel joint learning framework that effectively **transfers knowledge from a forward task to its inverse counterpart** by learning a **common representation for both**. Our method can **invert executions for completely novel tasks** by **leveraging forward-only demonstrations**. We demonstrate the extrapolation capabilities of our framework through ablation studies and experiments in simulated and real-world environments that require complex manipulation skills with a diverse set of objects and tools, where we outperform diffusion-based and multimodal VAE alternatives.
 
 *Preprint:* https://arxiv.org/abs/2603.05576 \
-*IEEE Xplore:* ... \
+*IEEE Xplore:* https://ieeexplore.ieee.org/document/11685341 \
 *Video:* ...
 
 ## Installation
